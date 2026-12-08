@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { useState } from "react";
 import { AlertTriangle, Send, ShieldCheck, X } from "lucide-react";
 
@@ -28,6 +29,7 @@ export function PerfLogShareModal({
   onDismiss,
   onDontAskAgain,
 }: PerfLogShareModalProps) {
+  const { t } = useTranslation();
   const [note, setNote] = useState("");
   const c = target.candidate;
   const isPrompt = target.mode === "prompt" && Boolean(c);
@@ -62,7 +64,7 @@ export function PerfLogShareModal({
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <ShieldCheck size={17} strokeWidth={1.75} style={{ color: "var(--accent)" }} />
             <h2 id="perf-log-share-title" className="modal-title" style={{ margin: 0 }}>
-              {headline}
+              {t(headline)}
             </h2>
           </div>
           <button
@@ -70,8 +72,8 @@ export function PerfLogShareModal({
             className="icon-btn"
             disabled={submitting}
             onClick={onDismiss}
-            title="Not now"
-            aria-label="Close"
+            title={t("Not now")}
+            aria-label={t("Close")}
           >
             <X size={16} strokeWidth={1.75} />
           </button>
@@ -83,9 +85,9 @@ export function PerfLogShareModal({
           <div className="perf-share-meta mono">
             <span>{c.minivi_version}</span>
             <span>{c.res}</span>
-            <span>RT: {c.rt_mode}</span>
+            <span>{t("RT: ")}{c.rt_mode}</span>
             <span>{c.preset}</span>
-            {c.avg_fps != null && <span>{c.avg_fps.toFixed(1)} FPS avg</span>}
+            {c.avg_fps != null && <span>{c.avg_fps.toFixed(1)} {t(" FPS avg")}</span>}
             {isCrash && c.crash_kind && (
               <span style={{ color: "var(--err)" }}>{c.crash_kind}</span>
             )}
@@ -93,7 +95,7 @@ export function PerfLogShareModal({
         ) : (
           target.sourceLabel && (
             <div className="perf-share-meta mono">
-              <span>Source: {target.sourceLabel}</span>
+              <span>{t("Source: ")}{target.sourceLabel}</span>
             </div>
           )
         )}
@@ -104,7 +106,7 @@ export function PerfLogShareModal({
             className="input"
             maxLength={240}
             disabled={submitting}
-            placeholder="Notice any missing textures, ghosting, or stutters? (optional)"
+            placeholder={t("Notice any missing textures, ghosting, or stutters? (optional)")}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => {
@@ -132,7 +134,7 @@ export function PerfLogShareModal({
             onClick={() => onShare(note, false)}
           >
             <Send size={13} />
-            <span>{submitting ? "Sharing..." : error ? "Retry Share" : "Share Log"}</span>
+            <span>{submitting ? t("Sharing...") : error ? t("Retry Share") : t("Share Log")}</span>
           </button>
 
           {isPrompt ? (
@@ -142,9 +144,9 @@ export function PerfLogShareModal({
                 className="btn"
                 disabled={submitting}
                 onClick={() => onShare(note, true)}
-                title="Share this log and automatically share future 5m+ or crash logs"
+                title={t("Share this log and automatically share future 5m+ or crash logs")}
               >
-                Always Share (5m+ runs)
+                {t("Always Share (5m+ runs)")}
               </button>
               <button
                 type="button"
@@ -152,7 +154,7 @@ export function PerfLogShareModal({
                 disabled={submitting}
                 onClick={onDismiss}
               >
-                Not Now
+                {t("Not Now")}
               </button>
               <button
                 type="button"
@@ -160,7 +162,7 @@ export function PerfLogShareModal({
                 disabled={submitting}
                 onClick={onDontAskAgain}
               >
-                Don&apos;t Ask Again
+                {t("Don't Ask Again")}
               </button>
             </>
           ) : (
@@ -170,16 +172,16 @@ export function PerfLogShareModal({
               disabled={submitting}
               onClick={onDismiss}
             >
-              Cancel
+              {t("Cancel")}
             </button>
           )}
         </div>
 
         <p className="modal-footer-note">
-          Auto-strips Windows usernames, drive/UNC paths, and custom redactions before upload.
+          {t("Auto-strips Windows usernames, drive/UNC paths, and custom redactions before upload.")}
           {isPrompt
-            ? " You can change this anytime in Settings."
-            : " Logs over 190 KB are smart-sliced to keep startup, errors/warnings, FPS/VRAM samples, and tail."}
+            ? t(" You can change this anytime in Settings.")
+            : t(" Logs over 190 KB are smart-sliced to keep startup, errors/warnings, FPS/VRAM samples, and tail.")}
         </p>
       </div>
     </div>

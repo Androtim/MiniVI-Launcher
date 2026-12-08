@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3, Camera, Check, Copy, FileText, FolderOpen, Send } from "lucide-react";
 
@@ -91,6 +92,7 @@ export function LogsReportView({
   onOpenLogsFolder,
   onUpdateCustomRedactions,
 }: LogsReportViewProps) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [filterKind, setFilterKind] = useState<LogFilterKind>("all");
   const [autoScroll, setAutoScroll] = useState(true);
@@ -194,13 +196,13 @@ export function LogsReportView({
       <div className="logs-toolbar">
         <div className="logs-toolbar-group">
           <select
-            aria-label="Log source"
+            aria-label={t("Log source")}
             className="select mono"
             style={{ maxWidth: 270 }}
             value={selectedLogPath}
             onChange={(e) => onSelectLogSource(e.target.value, true)}
           >
-            <option value="">Live Session ({sessionLogs.length} lines)</option>
+            <option value="">{t("Live Session (")}{sessionLogs.length} {t(" lines)")}</option>
             {victoryLogs.map((f) => (
               <option key={f.path} value={f.path}>
                 {f.name} ({Math.max(1, Math.round(f.size_bytes / 1024))} KB)
@@ -209,7 +211,7 @@ export function LogsReportView({
           </select>
 
           {selectedLogPath !== "" && (
-            <div className="seg" role="tablist" aria-label="Log inspection mode">
+            <div className="seg" role="tablist" aria-label={t("Log inspection mode")}>
               <button
                 type="button"
                 role="tab"
@@ -218,7 +220,7 @@ export function LogsReportView({
                 onClick={() => onChangeViewMode("analytics")}
               >
                 <BarChart3 size={12} style={{ marginRight: 4, verticalAlign: -2 }} />
-                Analytics &amp; Charts
+                {t("Analytics & Charts")}
               </button>
               <button
                 type="button"
@@ -228,7 +230,7 @@ export function LogsReportView({
                 onClick={() => onChangeViewMode("raw")}
               >
                 <FileText size={12} style={{ marginRight: 4, verticalAlign: -2 }} />
-                Raw Log
+                {t("Raw Log")}
               </button>
             </div>
           )}
@@ -250,7 +252,7 @@ export function LogsReportView({
                     className={filterKind === id ? "active" : ""}
                     onClick={() => setFilterKind(id)}
                   >
-                    {label}
+                    {t(label)}
                   </button>
                 ))}
               </div>
@@ -259,7 +261,7 @@ export function LogsReportView({
                 type="text"
                 className="input"
                 style={{ width: 175 }}
-                placeholder="Filter text..."
+                placeholder={t("Filter text...")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -285,29 +287,29 @@ export function LogsReportView({
                   checked={autoScroll}
                   onChange={(e) => setAutoScroll(e.target.checked)}
                 />
-                <span>Follow</span>
+                <span>{t("Follow")}</span>
               </label>
               <button
                 type="button"
                 className="btn"
                 disabled={displayLines.length === 0}
                 onClick={handleCopyVisibleLog}
-                title="Copy the visible lines from the current log view"
+                title={t("Copy the visible lines from the current log view")}
               >
-                {copiedLog ? "Copied Log" : "Copy Log"}
+                {copiedLog ? t("Copied Log") : t("Copy Log")}
               </button>
             </>
           )}
           <button type="button" className="btn" onClick={onRefreshLogs}>
-            Refresh
+            {t("Refresh")}
           </button>
           {selectedLogPath === "" && sessionLogs.length > 0 && (
             <button type="button" className="btn btn-ghost" onClick={onClearSessionLogs}>
-              Clear
+              {t("Clear")}
             </button>
           )}
           <button type="button" className="btn" onClick={onOpenLogsFolder}>
-            Logs Folder
+            {t("Logs Folder")}
           </button>
         </div>
       </div>
@@ -315,13 +317,13 @@ export function LogsReportView({
       {/* Quick Clickable Recent Play Logs Strip */}
       {victoryLogs.length > 0 && (
         <div className="logs-recent-strip">
-          <span className="logs-recent-label">Recent Runs:</span>
+          <span className="logs-recent-label">{t("Recent Runs:")}</span>
           <button
             type="button"
             className={`logs-recent-chip ${selectedLogPath === "" ? "active" : ""}`}
             onClick={() => onSelectLogSource("", false)}
           >
-            <span>Live Session</span>
+            <span>{t("Live Session")}</span>
           </button>
           {victoryLogs.slice(0, 6).map((f) => {
             const isActive = selectedLogPath === f.path;
@@ -335,7 +337,7 @@ export function LogsReportView({
                 key={f.path}
                 type="button"
                 className={`logs-recent-chip mono ${isActive ? "active" : ""}`}
-                title={`View Run Analytics & Charts for ${f.name}`}
+                title={t("View Run Analytics & Charts for {0}", f.name)}
                 onClick={() => onSelectLogSource(f.path, true)}
               >
                 <BarChart3 size={11} />
@@ -374,14 +376,14 @@ export function LogsReportView({
               >
                 <span>
                   {previewMode === "json"
-                    ? `Sanitized JSON Payload (${Math.max(
+                    ? t("Sanitized JSON Payload ({0} KiB, log tail capped at 200 KiB)", Math.max(
                         1,
                         Math.round(reportPreview.sanitized_json_preview.length / 1024)
-                      )} KiB, log tail capped at 200 KiB)`
-                    : "Sanitized Markdown Summary"}
+                      ))
+                    : t("Sanitized Markdown Summary")}
                 </span>
                 <span>
-                  Endpoint:{" "}
+                  {t("Endpoint:")}{" "}
                   {reportPreview.report_endpoint ?? "Custom webhook not set (optional in Settings)"}
                 </span>
               </div>
@@ -428,15 +430,15 @@ export function LogsReportView({
             >
               {analysis.detected_fps_median != null && analysis.fps_window_count > 0 && (
                 <span style={{ color: "var(--ok)" }}>
-                  FPS {analysis.detected_fps_median.toFixed(1)} median /{" "}
-                  {analysis.detected_fps_min?.toFixed(1)} min /{" "}
-                  {analysis.detected_fps_max?.toFixed(1)} max ({analysis.fps_window_count}{" "}
-                  {analysis.fps_window_count === 1 ? "window" : "windows"})
+                  FPS {analysis.detected_fps_median.toFixed(1)} {t(" median /")}{" "}
+                  {analysis.detected_fps_min?.toFixed(1)} {t(" min /")}{" "}
+                  {analysis.detected_fps_max?.toFixed(1)} {t(" max (")}{analysis.fps_window_count}{" "}
+                  {analysis.fps_window_count === 1 ? t("window") : t("windows")})
                 </span>
               )}
               {analysis.peak_vram_mb != null && analysis.vram_budget_mb != null && (
                 <span>
-                  VRAM peak {analysis.peak_vram_mb}/{analysis.vram_budget_mb} MiB
+                  {t("VRAM peak ")}{analysis.peak_vram_mb}/{analysis.vram_budget_mb} MiB
                 </span>
               )}
               {(analysis.median_preparing_ms != null ||
@@ -458,8 +460,8 @@ export function LogsReportView({
                     .join(" · ")}
                 </span>
               )}
-              <span>{analysis.error_count} errors</span>
-              <span>{analysis.warning_count} warnings</span>
+              <span>{analysis.error_count} {t(" errors")}</span>
+              <span>{analysis.warning_count} {t(" warnings")}</span>
             </div>
             {analysis.diagnostics.map((d) => (
               <div
@@ -467,9 +469,9 @@ export function LogsReportView({
                 className={`notice-strip ${d.severity === "error" ? "err" : "warn"}`}
                 style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}
               >
-                <strong>{d.title}</strong>
+                <strong>{t(d.title)}</strong>
                 <span style={{ color: "var(--text-secondary)" }}>
-                  {d.explanation} — {d.suggestion}
+                  {t(d.explanation)} — {t(d.suggestion)}
                 </span>
               </div>
             ))}
@@ -482,12 +484,12 @@ export function LogsReportView({
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
             <Camera size={13} style={{ color: "var(--accent)" }} />
             <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-primary)" }}>
-              Session Screenshots (F12)
+              {t("Session Screenshots (F12)")}
             </span>
             <span className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
               {screenshots.length > 0
-                ? `${screenshots.length} captured · auto-bundled in Export .zip (up to 5)`
-                : "Press F12 in-game for lossless native-res PNGs (auto-bundled in Export .zip)"}
+                ? t("{0} captured · auto-bundled in Export .zip (up to 5)", screenshots.length)
+                : t("Press F12 in-game for lossless native-res PNGs (auto-bundled in Export .zip)")}
             </span>
           </div>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -499,12 +501,12 @@ export function LogsReportView({
               onClick={onCaptureScreenshot}
               title={
                 isGameRunning
-                  ? "Capture full-resolution client-area PNG of the running MiniXS window"
-                  : "Launch Play first, or press F12 while playing"
+                  ? t("Capture full-resolution client-area PNG of the running MiniXS window")
+                  : t("Launch Play first, or press F12 while playing")
               }
             >
               <Camera size={12} />
-              <span>{capturingScreenshot ? "Capturing..." : "Capture Now"}</span>
+              <span>{capturingScreenshot ? t("Capturing...") : t("Capture Now")}</span>
             </button>
             <button
               type="button"
@@ -513,7 +515,7 @@ export function LogsReportView({
               onClick={onOpenScreenshotsFolder}
             >
               <FolderOpen size={12} />
-              <span>Open Screenshots Folder</span>
+              <span>{t("Open Screenshots Folder")}</span>
             </button>
           </div>
         </div>
@@ -556,10 +558,10 @@ export function LogsReportView({
                           2000
                         );
                       }}
-                      title={`Copy full-res ${shot.width}x${shot.height} image to clipboard`}
+                      title={t("Copy full-res {0}x{1} image to clipboard", shot.width, shot.height)}
                     >
                       <Copy size={11} />
-                      <span>{isCopied ? "Copied" : "Copy Image"}</span>
+                      <span>{isCopied ? t("Copied") : t("Copy Image")}</span>
                     </button>
                   </div>
                 </div>
@@ -594,14 +596,14 @@ export function LogsReportView({
           >
             <span>
               {previewMode === "json"
-                ? `Sanitized JSON Payload (${Math.max(
+                ? t("Sanitized JSON Payload ({0} KiB, log tail capped at 200 KiB)", Math.max(
                     1,
                     Math.round(reportPreview.sanitized_json_preview.length / 1024)
-                  )} KiB, log tail capped at 200 KiB)`
-                : "Sanitized Markdown Summary"}
+                  ))
+                : t("Sanitized Markdown Summary")}
             </span>
             <span>
-              Endpoint:{" "}
+              {t("Endpoint:")}{" "}
               {reportPreview.report_endpoint ?? "Custom webhook not set (optional in Settings)"}
             </span>
           </div>
@@ -618,8 +620,8 @@ export function LogsReportView({
         {displayLines.length === 0 ? (
           <div style={{ color: "#667085", padding: "6px 4px" }}>
             {selectedLogPath === ""
-              ? "No captured output yet. Launch Play or run a Setup helper to stream live logs."
-              : "No log lines match the active filter."}
+              ? t("No captured output yet. Launch Play or run a Setup helper to stream live logs.")
+              : t("No log lines match the active filter.")}
           </div>
         ) : (
           displayLines.map((line) => (
@@ -654,9 +656,9 @@ export function LogsReportView({
                     className="btn btn-primary"
                     disabled={sendingReport}
                     onClick={onSendReport}
-                    title={`POST sanitized JSON report to ${activeEndpoint}`}
+                    title={t("POST sanitized JSON report to {0}", activeEndpoint)}
                   >
-                    {sendingReport ? "Sending..." : "Send Report"}
+                    {sendingReport ? t("Sending...") : t("Send Report")}
                   </button>
                 )}
                 <button
@@ -666,19 +668,19 @@ export function LogsReportView({
                   onClick={onSharePerfLog}
                   title={
                     perfLogSent
-                      ? "This log has already been shared"
-                      : "Send a redacted diagnostic log slice (max 190 KB, no usernames or file paths) to help improve MiniXS FPS, VRAM, and stability"
+                      ? t("This log has already been shared")
+                      : t("Send a redacted diagnostic log slice (max 190 KB, no usernames or file paths) to help improve MiniXS FPS, VRAM, and stability")
                   }
                 >
                   {perfLogSent ? (
                     <>
                       <Check size={13} style={{ color: "var(--ok)" }} />
-                      <span>Sent ✓</span>
+                      <span>{t("Sent ✓")}</span>
                     </>
                   ) : (
                     <>
                       <Send size={13} />
-                      <span>{sharingPerfLog ? "Sharing..." : "Share Anonymized Log"}</span>
+                      <span>{sharingPerfLog ? t("Sharing...") : t("Share Anonymized Log")}</span>
                     </>
                   )}
                 </button>
@@ -686,23 +688,23 @@ export function LogsReportView({
                   type="button"
                   className="btn"
                   onClick={onExportZip}
-                  title="Export a privacy-sanitized .zip with logs, hardware/settings snapshot, and F12 screenshots"
+                  title={t("Export a privacy-sanitized .zip with logs, hardware/settings snapshot, and F12 screenshots")}
                 >
-                  Export .zip
+                  {t("Export .zip")}
                 </button>
                 <button
                   type="button"
                   className={hasEndpoint ? "btn" : "btn btn-primary"}
                   onClick={onSubmitGithubIssue}
-                  title="Open a pre-filled GitHub issue on Androtim/MiniXS (attach your exported .zip)"
+                  title={t("Open a pre-filled GitHub issue on Androtim/MiniXS (attach your exported .zip)")}
                 >
-                  Open GitHub Issue
+                  {t("Open GitHub Issue")}
                 </button>
               </>
             );
           })()}
           <button type="button" className="btn" onClick={handleCopy}>
-            {copied ? "Copied Summary" : "Copy Summary"}
+            {copied ? t("Copied Summary") : t("Copy Summary")}
           </button>
           <button
             type="button"
@@ -711,26 +713,26 @@ export function LogsReportView({
               setPreviewMode((m) => (m === "markdown" ? "none" : "markdown"))
             }
           >
-            {previewMode === "markdown" ? "Hide Summary" : "Preview Summary"}
+            {previewMode === "markdown" ? t("Hide Summary") : t("Preview Summary")}
           </button>
           <button
             type="button"
             className="btn btn-ghost"
             onClick={() => setPreviewMode((m) => (m === "json" ? "none" : "json"))}
           >
-            {previewMode === "json" ? "Hide JSON" : "Preview JSON"}
+            {previewMode === "json" ? t("Hide JSON") : t("Preview JSON")}
           </button>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-            Auto-strips &lt;USER&gt; &amp; &lt;TITLE_DIR&gt;
+            {t("Auto-strips <USER> & <TITLE_DIR>")}
           </span>
           <input
             type="text"
             className="input"
             style={{ width: 210, height: 28, fontSize: 12 }}
-            placeholder="Extra words to redact..."
+            placeholder={t("Extra words to redact...")}
             value={redactInput}
             onChange={(e) => setRedactInput(e.target.value)}
             onBlur={() =>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import {
   Download,
   ExternalLink,
@@ -66,6 +67,7 @@ export function Sidebar({
   onInstallSelfUpdate,
   onOpenExternalUrl,
 }: SidebarProps) {
+  const { t } = useTranslation();
   const missingCount = preflight.items.filter(
     (i) => i.status === "missing" || i.status === "corrupt"
   ).length;
@@ -158,15 +160,15 @@ export function Sidebar({
             {launcherUpdate?.update_available && (
               <span
                 className="rail-dot-accent"
-                title={`MiniXS Launcher v${launcherUpdate.latest_version} available`}
-                aria-label="Launcher update available"
+                title={t("MiniXS Launcher v{0} available", launcherUpdate.latest_version)}
+                aria-label={t("Launcher update available")}
               />
             )}
             <button
               type="button"
               onClick={onCheckSelfUpdate}
               disabled={checkingUpdate || launcherUpdateProgress != null}
-              title="Check for MiniXS Launcher updates"
+              title={t("Check for MiniXS Launcher updates")}
               style={{
                 border: "none",
                 background: "transparent",
@@ -183,7 +185,7 @@ export function Sidebar({
         </div>
       </div>
 
-      <nav className="rail-nav" aria-label="Main navigation">
+      <nav className="rail-nav" aria-label={t("Main navigation")}>
         {items.map((item) => {
           const Icon = item.icon;
           return (
@@ -192,16 +194,16 @@ export function Sidebar({
               type="button"
               className={`rail-btn ${activeTab === item.id ? "active" : ""}`}
               onClick={() => onSelectTab(item.id)}
-              title={item.title}
+              title={item.title ? t(item.title) : undefined}
             >
               <span className="rail-btn-left">
                 <Icon size={15} strokeWidth={1.85} />
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </span>
               {item.hasUpdateDot && (
                 <span
                   className="rail-dot-accent"
-                  aria-label="New MiniXS build available"
+                  aria-label={t("New MiniXS build available")}
                 />
               )}
               {item.count && (
@@ -233,8 +235,8 @@ export function Sidebar({
             onClick={onInstallSelfUpdate}
             title={
               launcherUpdate.can_auto_update && isSessionActive
-                ? "Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured)."
-                : `Download, verify SHA-256, and restart into v${launcherUpdate.latest_version}`
+                ? t("Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured).")
+                : t("Download, verify SHA-256, and restart into v{0}", launcherUpdate.latest_version)
             }
           >
             <Download size={13} />
@@ -242,17 +244,17 @@ export function Sidebar({
               {launcherUpdateProgress
                 ? `${Math.round(launcherUpdateProgress.percent)}% · ${
                     launcherUpdateProgress.stage === "verifying"
-                      ? "Verifying"
+                      ? t("Verifying")
                       : launcherUpdateProgress.stage === "installing"
-                      ? "Restarting"
-                      : "Updating"
+                      ? t("Restarting")
+                      : t("Updating")
                   }`
-                : `Update v${launcherUpdate.latest_version}`}
+                : t("Update v{0}", launcherUpdate.latest_version)}
             </span>
           </button>
           {launcherUpdate.can_auto_update && isSessionActive && (
             <div className="rail-update-running-note">
-              Close the running game before updating the launcher.
+              {t("Close the running game before updating the launcher.")}
             </div>
           )}
         </div>
@@ -263,11 +265,11 @@ export function Sidebar({
           type="button"
           className="rail-community-btn"
           onClick={() => onOpenExternalUrl(FLUXER_COMMUNITY_URL)}
-          title="Join the official MiniXS Fluxer community (https://fluxer.gg/uEV5HznW)"
+          title={t("Join the official MiniXS Fluxer community (https://fluxer.gg/uEV5HznW)")}
         >
           <span className="rail-community-left">
             <Users size={13} strokeWidth={1.85} />
-            <span>Community (Fluxer)</span>
+            <span>{t("Community (Fluxer)")}</span>
           </span>
           <ExternalLink size={11} strokeWidth={1.85} className="rail-community-ext" />
         </button>
@@ -280,8 +282,8 @@ export function Sidebar({
           disabled={refreshingOnline}
           title={
             onlineCount !== null
-              ? "Users currently online in MiniXS Launcher (active in last 5 min) — click to refresh"
-              : "Online count unavailable — click to retry"
+              ? t("Users currently online in MiniXS Launcher (active in last 5 min) — click to refresh")
+              : t("Online count unavailable — click to retry")
           }
         >
           <span
@@ -291,17 +293,17 @@ export function Sidebar({
           />
           <span>
             {refreshingOnline
-              ? "Refreshing..."
+              ? t("Refreshing...")
               : onlineCount !== null
-              ? `${onlineCount} online`
-              : "Offline"}
+              ? t("{0} online", onlineCount)
+              : t("Offline")}
           </span>
         </button>
         <button
           type="button"
           className="icon-btn"
           onClick={onToggleTheme}
-          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")}
         >
           {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
         </button>

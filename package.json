@@ -6,6 +6,7 @@
   "description": "Beginner-friendly Windows desktop launcher for MiniXS",
   "type": "module",
   "scripts": {
+    "test:i18n": "node --experimental-strip-types --test src/i18n/translate.test.ts",
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",

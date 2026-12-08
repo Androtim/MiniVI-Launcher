@@ -5220,3 +5220,6 @@ body,
 .qa-lightbox-nav.next {
   right: 14px;
 }
+html[lang="zh-CN"] body {
+  font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}

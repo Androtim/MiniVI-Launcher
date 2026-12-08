@@ -1,3 +1,4 @@
+import { useTranslation } from "./i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -56,6 +57,7 @@ import type {
 } from "./types/launcher";
 
 export default function App() {
+  const { t } = useTranslation();
   const [state, setState] = useState<BootstrapState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>("play");
@@ -762,7 +764,7 @@ export default function App() {
   if (loadError) {
     return (
       <div style={{ padding: 28 }}>
-        <h2>MiniXS Launcher failed to initialize</h2>
+        <h2>{t("MiniXS Launcher failed to initialize")}</h2>
         <p className="mono">{loadError}</p>
       </div>
     );
@@ -779,7 +781,7 @@ export default function App() {
           color: "var(--text-secondary)",
         }}
       >
-        Initializing hardware probe...
+        {t("Initializing hardware probe...")}
       </div>
     );
   }
@@ -1560,16 +1562,14 @@ export default function App() {
                   <div className="tester-claim-copy">
                     <div className="tester-claim-title">
                       <strong>
-                        You&apos;re approved! Welcome to MiniXS v2.0 Early Access,{" "}
+                        {t("You're approved! Welcome to MiniXS v2.0 Early Access,")}{" "}
                         <span className="mono">{claimedApproval.testerName}</span>
                       </strong>
-                      <span className="lab-badge ok">Key Activated</span>
+                      <span className="lab-badge ok">{t("Key Activated")}</span>
                     </div>
                     <p className="tester-claim-sub">
-                      Your tester invite key was automatically saved and v2.0 pre-releases are now
-                      unlocked. DM <strong className="mono">MiniVI_Bot</strong> with{" "}
-                      <span className="mono">!verify &lt;key&gt;</span> to get your Discord/Fluxer
-                      tester role.
+                      {t("Your tester invite key was automatically saved and v2.0 pre-releases are now unlocked. DM ")}<strong className="mono">MiniVI_Bot</strong> {t(" with")}{" "}
+                      <span className="mono">!verify &lt;key&gt;</span> {t(" to get your Discord/Fluxer tester role.")}
                     </p>
                   </div>
                 </div>
@@ -1591,7 +1591,7 @@ export default function App() {
                   >
                     {copiedClaimKind === "verify" ? <Check size={13} /> : <Copy size={13} />}
                     <span>
-                      {copiedClaimKind === "verify" ? "Copied !verify" : "Copy !verify Command"}
+                      {copiedClaimKind === "verify" ? t("Copied !verify") : t("Copy !verify Command")}
                     </span>
                   </button>
                   <button
@@ -1610,13 +1610,13 @@ export default function App() {
                     }}
                   >
                     {copiedClaimKind === "key" ? <Check size={13} /> : <Copy size={13} />}
-                    <span>{copiedClaimKind === "key" ? "Copied Key" : "Copy Key"}</span>
+                    <span>{copiedClaimKind === "key" ? t("Copied Key") : t("Copy Key")}</span>
                   </button>
                   <button
                     type="button"
                     className="icon-btn"
-                    title="Dismiss approval banner"
-                    aria-label="Dismiss approval banner"
+                    title={t("Dismiss approval banner")}
+                    aria-label={t("Dismiss approval banner")}
                     onClick={() => setClaimedApproval(null)}
                   >
                     <X size={14} />
@@ -2439,7 +2439,7 @@ export default function App() {
         <div className="statusbar-group">
           <span>{state.hardware.gpu.name}</span>
           <span>{state.hardware.gpu.vram_gb_label}</span>
-          <span>{state.hardware.system_ram_gb_label} RAM</span>
+          <span>{state.hardware.system_ram_gb_label} {t(" RAM")}</span>
           <span>{state.hardware.os_name.replace(/\s*\(Build\s+\d+\)/i, "")}</span>
         </div>
         <div className="statusbar-group">
@@ -2448,12 +2448,12 @@ export default function App() {
               <span className={`dot ${state.toolchain.ready_to_build ? "ok" : "warn"}`} />
               <span>
                 {state.toolchain.ready_to_build
-                  ? `Toolchain: ${state.toolchain.linker_kind.toUpperCase()}`
-                  : "Toolchain incomplete"}
+                  ? t("Toolchain: {0}", state.toolchain.linker_kind.toUpperCase())
+                  : t("Toolchain incomplete")}
               </span>
             </span>
           )}
-          <span style={{ color: "var(--text-muted)" }}>F1 Menu · F3 Stats</span>
+          <span style={{ color: "var(--text-muted)" }}>{t("F1 Menu · F3 Stats")}</span>
         </div>
       </footer>
 
@@ -2462,7 +2462,7 @@ export default function App() {
           className={`toast${toast.tone === "error" ? " toast-error" : ""}`}
           role={toast.tone === "error" ? "alert" : "status"}
         >
-          {toast.message}
+          {t(toast.message)}
         </div>
       )}
 
@@ -2475,12 +2475,11 @@ export default function App() {
         >
           <div className="modal-dialog">
             <h2 id="input-mode-modal-title" className="modal-title">
-              Choose Your Input Method
+              {t("Choose Your Input Method")}
             </h2>
             <p className="modal-desc">
-              MiniVI uses either <strong>Controller</strong> or <strong>Keyboard + Mouse</strong>{" "}
-              mode — when Keyboard + Mouse is enabled, controllers will not respond until you switch
-              back. Pick how you plan to play:
+              {t("MiniVI uses either ")}<strong>{t("Controller")}</strong> {t(" or ")}<strong>{t("Keyboard + Mouse")}</strong>{" "}
+              {t("mode — when Keyboard + Mouse is enabled, controllers will not respond until you switch back. Pick how you plan to play:")}
             </p>
             <div className="modal-choices">
               <button
@@ -2504,11 +2503,10 @@ export default function App() {
               >
                 <span className="modal-choice-head">
                   <Gamepad2 size={16} />
-                  <span>Controller</span>
+                  <span>{t("Controller")}</span>
                 </span>
                 <span className="modal-choice-sub">
-                  Xbox / PlayStation / XInput gamepad. Disables the Keyboard + Mouse override so
-                  your controller works right away.
+                  {t("Xbox / PlayStation / XInput gamepad. Disables the Keyboard + Mouse override so your controller works right away.")}
                 </span>
               </button>
 
@@ -2533,20 +2531,19 @@ export default function App() {
               >
                 <span className="modal-choice-head">
                   <Keyboard size={16} />
-                  <span>Keyboard + Mouse</span>
+                  <span>{t("Keyboard + Mouse")}</span>
                 </span>
                 <span className="modal-choice-sub">
-                  Play without a controller (enables{" "}
+                  {t("Play without a controller (enables")}{" "}
                   <span className="mono">LARP_CONTROLS=mnk</span> &amp;{" "}
-                  <span className="mono">LARP_PROMPTS=keys</span> on v2.0+,{" "}
-                  <span className="mono">VICTORY_MNK=1</span> on v1). Turn off in Settings if you
-                  plug in a controller later.
+                  <span className="mono">LARP_PROMPTS=keys</span> {t(" on v2.0+,")}{" "}
+                  <span className="mono">VICTORY_MNK=1</span> {t(" on v1). Turn off in Settings if you plug in a controller later.")}
                 </span>
               </button>
             </div>
             <p className="modal-footer-note">
-              You can change this anytime in <strong>Settings &rarr; Mouse &amp; Keyboard Input</strong>{" "}
-              (or toggle it in-game via the <strong>F1</strong> menu).
+              {t("You can change this anytime in ")}<strong>{t("Settings → Mouse & Keyboard Input")}</strong>{" "}
+              {t("(or toggle it in-game via the ")}<strong>F1</strong> {t(" menu).")}
             </p>
           </div>
         </div>
@@ -2571,8 +2568,8 @@ export default function App() {
                 onClick={() =>
                   handleSaveConsent(presenceAlreadyEnabled, telemetryAlreadyEnabled)
                 }
-                title="Close without enabling"
-                aria-label="Close without enabling"
+                title={t("Close without enabling")}
+                aria-label={t("Close without enabling")}
               >
                 <X size={16} strokeWidth={1.75} />
               </button>
@@ -2590,11 +2587,10 @@ export default function App() {
                   />
                   <span className="consent-option-body">
                     <span className="consent-option-title">
-                      Active-User Presence (Online Count Only)
+                      {t("Active-User Presence (Online Count Only)")}
                     </span>
                     <span className="consent-option-sub">
-                      Counts this install as active without sending hardware specs, MiniVI version,
-                      or settings — sends only a random resettable install ID and launcher version.
+                      {t("Counts this install as active without sending hardware specs, MiniVI version, or settings — sends only a random resettable install ID and launcher version.")}
                     </span>
                   </span>
                 </label>
@@ -2609,14 +2605,10 @@ export default function App() {
                   />
                   <span className="consent-option-body">
                     <span className="consent-option-title">
-                      Anonymous Build, Hardware &amp; Session Performance Telemetry
+                      {t("Anonymous Build, Hardware & Session Performance Telemetry")}
                     </span>
                     <span className="consent-option-sub">
-                      Shares zero-PII MiniVI build tag, GPU/VRAM, CPU, RAM, OS/driver, preset, and
-                      post-session summary metrics (duration, avg/min/max FPS, frametime, peak
-                      VRAM/RAM, exit/DRED/crash counts, and on crashes only a sanitized crash bucket
-                      + module/code signature). Never includes IPs, logs, file paths, usernames, or
-                      screenshots.
+                      {t("Shares zero-PII MiniVI build tag, GPU/VRAM, CPU, RAM, OS/driver, preset, and post-session summary metrics (duration, avg/min/max FPS, frametime, peak VRAM/RAM, exit/DRED/crash counts, and on crashes only a sanitized crash bucket + module/code signature). Never includes IPs, logs, file paths, usernames, or screenshots.")}
                     </span>
                   </span>
                 </label>
@@ -2630,13 +2622,13 @@ export default function App() {
                 onClick={() => setConsentPreviewOpen((v) => !v)}
               >
                 {consentPreviewOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-                <span>Preview exact JSON</span>
+                <span>{t("Preview exact JSON")}</span>
               </button>
               {!hasNewConsentChecked && (
                 <span className="consent-endpoint-note">
                   {consentPreviewOpen
-                    ? "Preview of payload if enabled above:"
-                    : "Check one or both boxes to enable, or click Close."}
+                    ? t("Preview of payload if enabled above:")
+                    : t("Check one or both boxes to enable, or click Close.")}
                 </span>
               )}
             </div>
@@ -2654,7 +2646,7 @@ export default function App() {
                   handleSaveConsent(presenceAlreadyEnabled, telemetryAlreadyEnabled)
                 }
               >
-                Close
+                {t("Close")}
               </button>
               <button
                 type="button"
@@ -2669,8 +2661,8 @@ export default function App() {
             </div>
 
             <p className="modal-footer-note">
-              You can change these preferences or reset your anonymous install ID anytime in{" "}
-              <strong>Settings &rarr; Active-User Presence &amp; Anonymous Telemetry</strong>.
+              {t("You can change these preferences or reset your anonymous install ID anytime in")}{" "}
+              <strong>{t("Settings → Active-User Presence & Anonymous Telemetry")}</strong>.
             </p>
           </div>
         </div>
@@ -2695,14 +2687,12 @@ export default function App() {
                 <AlertTriangle size={22} strokeWidth={2.1} className="prelaunch-warn-icon" />
                 <div>
                   <h2 id="series-x-rt-off-title" className="modal-title">
-                    Series X + RT Off causes white/blue overexposure
+                    {t("Series X + RT Off causes white/blue overexposure")}
                   </h2>
                   <p className="modal-desc" style={{ marginTop: 4 }}>
-                    On <strong>MiniXS v2.0.0</strong>, launching with{" "}
-                    <strong>Console = Series X</strong> and <strong>Ray Tracing = Off</strong>{" "}
-                    (including the PortWatch Normal preset) currently causes severe white/blue
-                    overexposure until <strong>MiniXS v2.0.1</strong> ships. Choose how you want to
-                    launch:
+                    {t("On ")}<strong>MiniXS v2.0.0</strong>{t(", launching with")}{" "}
+                    <strong>{t("Console = Series X")}</strong> {t(" and ")}<strong>{t("Ray Tracing = Off")}</strong>{" "}
+                    {t("(including the PortWatch Normal preset) currently causes severe white/blue overexposure until ")}<strong>MiniXS v2.0.1</strong> {t(" ships. Choose how you want to launch:")}
                   </p>
                 </div>
               </div>
@@ -2711,8 +2701,8 @@ export default function App() {
                 className="icon-btn"
                 disabled={seriesXrtModalBusy}
                 onClick={() => setSeriesXrtOffModalOpen(false)}
-                title="Cancel launch"
-                aria-label="Cancel launch"
+                title={t("Cancel launch")}
+                aria-label={t("Cancel launch")}
               >
                 <X size={15} />
               </button>
@@ -2726,11 +2716,11 @@ export default function App() {
                 onClick={handleSeriesXModalSwitchSeriesS}
               >
                 <span className="prelaunch-warn-action-title">
-                  <span>Switch to Series S (RT Off)</span>
-                  <span className="lab-badge ok">Recommended</span>
+                  <span>{t("Switch to Series S (RT Off)")}</span>
+                  <span className="lab-badge ok">{t("Recommended")}</span>
                 </span>
                 <span className="prelaunch-warn-action-sub">
-                  Avoids overexposure completely with clean lighting and lower VRAM usage.
+                  {t("Avoids overexposure completely with clean lighting and lower VRAM usage.")}
                 </span>
               </button>
 
@@ -2741,20 +2731,20 @@ export default function App() {
                 onClick={handleSeriesXModalEnableHwRt}
                 title={
                   state.hardware.gpu.supports_dxr11
-                    ? "Enable Hardware RT (DXR 1.1) on Series X and launch"
-                    : "Requires a DXR 1.1 GPU (NVIDIA RTX, AMD RDNA 2+, or Intel Arc)"
+                    ? t("Enable Hardware RT (DXR 1.1) on Series X and launch")
+                    : t("Requires a DXR 1.1 GPU (NVIDIA RTX, AMD RDNA 2+, or Intel Arc)")
                 }
               >
                 <span className="prelaunch-warn-action-title">
-                  <span>Enable HW RT On (Series X)</span>
+                  <span>{t("Enable HW RT On (Series X)")}</span>
                   {state.config.active_profile_id === "portwatch-lab" && (
-                    <span className="lab-badge warn">Switches to Lab RT On</span>
+                    <span className="lab-badge warn">{t("Switches to Lab RT On")}</span>
                   )}
                 </span>
                 <span className="prelaunch-warn-action-sub">
                   {state.hardware.gpu.supports_dxr11
-                    ? "Full Series X RTGI indirect lighting (~270 MB VRAM, no overexposure)."
-                    : "Unavailable — detected GPU does not report DXR 1.1 Hardware RT support."}
+                    ? t("Full Series X RTGI indirect lighting (~270 MB VRAM, no overexposure).")
+                    : t("Unavailable — detected GPU does not report DXR 1.1 Hardware RT support.")}
                 </span>
               </button>
 
@@ -2764,9 +2754,9 @@ export default function App() {
                 disabled={seriesXrtModalBusy}
                 onClick={handleSeriesXModalLaunchAnyway}
               >
-                <span className="prelaunch-warn-action-title">Launch Anyway</span>
+                <span className="prelaunch-warn-action-title">{t("Launch Anyway")}</span>
                 <span className="prelaunch-warn-action-sub">
-                  Proceed with Series X + RT Off (expect white/blue overexposure on v2.0.0).
+                  {t("Proceed with Series X + RT Off (expect white/blue overexposure on v2.0.0).")}
                 </span>
               </button>
             </div>
@@ -2881,7 +2871,7 @@ export default function App() {
           className={`welcome-splash${splashState === "fading" ? " fading" : ""}`}
           aria-hidden={splashState === "fading"}
         >
-          <h1 className="welcome-splash-text">Welcome</h1>
+          <h1 className="welcome-splash-text">{t("Welcome")}</h1>
         </div>
       )}
     </div>

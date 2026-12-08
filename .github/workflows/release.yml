@@ -59,6 +59,9 @@ jobs:
       - name: Verify frontend build
         run: npm run build
 
+      - name: Verify translations
+        run: npm run test:i18n
+
       - name: Run full Rust test suite (all targets + Windows cmd.exe quoting test)
         working-directory: src-tauri
         run: cargo test --locked --all-targets -- --nocapture
