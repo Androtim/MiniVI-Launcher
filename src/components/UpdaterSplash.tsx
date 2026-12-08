@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 
@@ -39,6 +40,7 @@ export function UpdaterSplashCard({
   canDismiss = false,
   onDismiss,
 }: UpdaterSplashCardProps) {
+  const { t } = useTranslation();
   const isIndeterminate = percent === null || stage === "checking";
   const clampedPct = percent === null ? 0 : Math.max(0, Math.min(100, Math.round(percent)));
   const isComplete = stage === "ready" || stage === "installing";
@@ -54,14 +56,14 @@ export function UpdaterSplashCard({
         className="updater-drag-bar"
         {...(standalone ? { "data-tauri-drag-region": true } : {})}
       >
-        <span className="updater-drag-label mono">UPDATER</span>
+        <span className="updater-drag-label mono">{t("UPDATER")}</span>
         {canDismiss && onDismiss && (
           <button
             type="button"
             className="updater-close-btn"
             onClick={onDismiss}
-            title="Close"
-            aria-label="Close"
+            title={t("Close")}
+            aria-label={t("Close")}
           >
             <X size={14} strokeWidth={1.75} />
           </button>
@@ -98,7 +100,7 @@ export function UpdaterSplashCard({
           </div>
         </div>
 
-        <h1 className="updater-title">MiniXS Launcher</h1>
+        <h1 className="updater-title">{t("MiniXS Launcher")}</h1>
 
         {(currentVersion || targetVersion) && (
           <div className="updater-ver-pill mono">
@@ -116,8 +118,8 @@ export function UpdaterSplashCard({
         )}
 
         <div className="updater-status-block">
-          <div className="updater-headline">{headline}</div>
-          <div className="updater-detail mono">{detail}</div>
+          <div className="updater-headline">{t(headline)}</div>
+          <div className="updater-detail mono">{t(detail)}</div>
         </div>
 
         <div className="updater-progress-area">
@@ -134,16 +136,16 @@ export function UpdaterSplashCard({
           <div className="updater-progress-meta mono">
             <span>
               {stage === "checking"
-                ? "Checking GitHub Releases"
+                ? t("Checking GitHub Releases")
                 : stage === "downloading"
-                ? "Downloading verified release"
+                ? t("Downloading verified release")
                 : stage === "verifying"
-                ? "SHA-256 integrity check"
+                ? t("SHA-256 integrity check")
                 : stage === "installing"
-                ? "Applying update"
+                ? t("Applying update")
                 : stage === "ready"
-                ? "Up to date"
-                : "Skipped"}
+                ? t("Up to date")
+                : t("Skipped")}
             </span>
             {!isIndeterminate && <span>{clampedPct}%</span>}
           </div>
@@ -151,12 +153,12 @@ export function UpdaterSplashCard({
       </div>
 
       <div className="updater-footer">
-        {footerNote ??
+        {t(footerNote ??
           (stage === "installing"
             ? "MiniXS Launcher will close briefly and reopen in the foreground."
             : stage === "downloading" || stage === "verifying"
             ? "Please keep this window open — restarting automatically once verified."
-            : "Checking for the latest launcher build...")}
+            : "Checking for the latest launcher build..."))}
       </div>
     </div>
   );

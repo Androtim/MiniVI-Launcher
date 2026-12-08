@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { useMemo, useState } from "react";
 import {
   Activity,
@@ -192,6 +193,7 @@ function FpsFrametimeChart({
   points: FpsTimePoint[];
   bands: ShadeBand[];
 }) {
+  const { t } = useTranslation();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [showFrametime, setShowFrametime] = useState(true);
 
@@ -217,10 +219,10 @@ function FpsFrametimeChart({
         <div className="analytics-chart-head">
           <div className="analytics-chart-title">
             <Activity size={13} />
-            <span>FPS &amp; Frame Time</span>
+            <span>{t("FPS & Frame Time")}</span>
           </div>
         </div>
-        <div className="analytics-chart-empty">No frame-rate windows recorded in this log.</div>
+        <div className="analytics-chart-empty">{t("No frame-rate windows recorded in this log.")}</div>
       </div>
     );
   }
@@ -253,7 +255,7 @@ function FpsFrametimeChart({
       <div className="analytics-chart-head">
         <div className="analytics-chart-title">
           <Activity size={13} style={{ color: "var(--ok)" }} />
-          <span>FPS &amp; Frame Time over Time</span>
+          <span>{t("FPS & Frame Time over Time")}</span>
         </div>
         <div className="analytics-chart-legend">
           <span className="legend-item">
@@ -266,15 +268,15 @@ function FpsFrametimeChart({
             onClick={() => setShowFrametime((v) => !v)}
           >
             <span className="legend-swatch dashed" style={{ borderColor: "#f59e0b" }} />
-            Frame Time (ms)
+            {t("Frame Time (ms)")}
           </button>
           <span className="legend-item muted">
             <span className="legend-box menu" />
-            Menu / Load
+            {t("Menu / Load")}
           </span>
           <span className="legend-item muted">
             <span className="legend-box compile" />
-            Compiling
+            {t("Compiling")}
           </span>
         </div>
       </div>
@@ -286,7 +288,7 @@ function FpsFrametimeChart({
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoverIdx(null)}
           role="img"
-          aria-label="FPS and frame time over session duration"
+          aria-label={t("FPS and frame time over session duration")}
         >
           <defs>
             <linearGradient id="fpsAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -423,17 +425,17 @@ function FpsFrametimeChart({
             <span>t = {fmtAxisTime(hovered.t_secs)}</span>
             <span style={{ color: "#22c55e" }}>{hovered.fps.toFixed(1)} fps</span>
             <span style={{ color: "#f59e0b" }}>{hovered.frametime_ms.toFixed(1)} ms</span>
-            <span>{hovered.draws.toLocaleString()} draws</span>
+            <span>{hovered.draws.toLocaleString()} {t(" draws")}</span>
             <span
               className={`analytics-phase-tag ${
                 hovered.compiling ? "compile" : hovered.in_world ? "world" : "menu"
               }`}
             >
               {hovered.compiling
-                ? "Compiling Pipelines"
+                ? t("Compiling Pipelines")
                 : hovered.in_world
-                ? "In-World"
-                : "Menu / Loading"}
+                ? t("In-World")
+                : t("Menu / Loading")}
             </span>
           </div>
         )}
@@ -443,6 +445,7 @@ function FpsFrametimeChart({
 }
 
 function MemoryChart({ points }: { points: MemTimePoint[] }) {
+  const { t } = useTranslation();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [showCommit, setShowCommit] = useState(false);
 
@@ -475,11 +478,11 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
         <div className="analytics-chart-head">
           <div className="analytics-chart-title">
             <HardDrive size={13} />
-            <span>VRAM &amp; System RAM over Time</span>
+            <span>{t("VRAM & System RAM over Time")}</span>
           </div>
         </div>
         <div className="analytics-chart-empty">
-          No VRAM or RAM memory telemetry lines were recorded in this log.
+          {t("No VRAM or RAM memory telemetry lines were recorded in this log.")}
         </div>
       </div>
     );
@@ -542,20 +545,20 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
       <div className="analytics-chart-head">
         <div className="analytics-chart-title">
           <HardDrive size={13} style={{ color: "#38bdf8" }} />
-          <span>VRAM &amp; System RAM over Time (GB)</span>
+          <span>{t("VRAM & System RAM over Time (GB)")}</span>
         </div>
         <div className="analytics-chart-legend">
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#38bdf8" }} />
-            Dedicated VRAM
+            {t("Dedicated VRAM")}
           </span>
           <span className="legend-item">
             <span className="legend-swatch dashed" style={{ borderColor: "#ef4444" }} />
-            DXGI Budget
+            {t("DXGI Budget")}
           </span>
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#a78bfa" }} />
-            System RAM
+            {t("System RAM")}
           </span>
           {hasAnyCommit && (
             <button
@@ -564,7 +567,7 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
               onClick={() => setShowCommit((v) => !v)}
             >
               <span className="legend-swatch dashed" style={{ borderColor: "#94a3b8" }} />
-              Commit
+              {t("Commit")}
             </button>
           )}
         </div>
@@ -577,7 +580,7 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoverIdx(null)}
           role="img"
-          aria-label="Dedicated VRAM, DXGI budget, and system RAM over time"
+          aria-label={t("Dedicated VRAM, DXGI budget, and system RAM over time")}
         >
           {yTicks.map((frac) => {
             const y = PAD_T + PLOT_H * (1 - frac);
@@ -721,18 +724,18 @@ function MemoryChart({ points }: { points: MemTimePoint[] }) {
             {hoverSnapshot.vram != null && (
               <span style={{ color: "#38bdf8" }}>
                 VRAM {fmtGb(hoverSnapshot.vram)}
-                {hoverSnapshot.budget != null ? ` / ${fmtGb(hoverSnapshot.budget)} budget` : ""}
+                {hoverSnapshot.budget != null ? t(" / {0} budget", fmtGb(hoverSnapshot.budget)) : ""}
               </span>
             )}
             {hoverSnapshot.shared != null && hoverSnapshot.shared > 0 && (
-              <span>Shared {fmtGb(hoverSnapshot.shared)}</span>
+              <span>{t("Shared ")}{fmtGb(hoverSnapshot.shared)}</span>
             )}
             {hoverSnapshot.ram != null && (
-              <span style={{ color: "#a78bfa" }}>RAM {fmtGb(hoverSnapshot.ram)}</span>
+              <span style={{ color: "#a78bfa" }}>{t("RAM ")}{fmtGb(hoverSnapshot.ram)}</span>
             )}
             {hoverSnapshot.commit != null && (
               <span style={{ color: "var(--text-muted)" }}>
-                Commit {fmtGb(hoverSnapshot.commit)}
+                {t("Commit ")}{fmtGb(hoverSnapshot.commit)}
               </span>
             )}
           </div>
@@ -749,6 +752,7 @@ function TimingBreakdownChart({
   points: FpsTimePoint[];
   bands: ShadeBand[];
 }) {
+  const { t } = useTranslation();
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const hasTiming = useMemo(
@@ -780,11 +784,11 @@ function TimingBreakdownChart({
         <div className="analytics-chart-head">
           <div className="analytics-chart-title">
             <Cpu size={13} />
-            <span>CPU Prep / GPU / Copyback (ms)</span>
+            <span>{t("CPU Prep / GPU / Copyback (ms)")}</span>
           </div>
         </div>
         <div className="analytics-chart-empty">
-          No CPU prep / GPU / copyback timing samples were recorded in this log.
+          {t("No CPU prep / GPU / copyback timing samples were recorded in this log.")}
         </div>
       </div>
     );
@@ -824,12 +828,12 @@ function TimingBreakdownChart({
       <div className="analytics-chart-head">
         <div className="analytics-chart-title">
           <Cpu size={13} style={{ color: "#38bdf8" }} />
-          <span>CPU Prep / GPU / Copyback over Time (ms)</span>
+          <span>{t("CPU Prep / GPU / Copyback over Time (ms)")}</span>
         </div>
         <div className="analytics-chart-legend">
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#38bdf8" }} />
-            CPU Prep
+            {t("CPU Prep")}
           </span>
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#f59e0b" }} />
@@ -837,7 +841,7 @@ function TimingBreakdownChart({
           </span>
           <span className="legend-item">
             <span className="legend-swatch" style={{ background: "#f472b6" }} />
-            Copyback
+            {t("Copyback")}
           </span>
         </div>
       </div>
@@ -849,7 +853,7 @@ function TimingBreakdownChart({
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoverIdx(null)}
           role="img"
-          aria-label="CPU prep, GPU, and copyback timings in milliseconds over time"
+          aria-label={t("CPU prep, GPU, and copyback timings in milliseconds over time")}
         >
           {yTicks.map((frac) => {
             const y = PAD_T + PLOT_H * (1 - frac);
@@ -977,13 +981,13 @@ function TimingBreakdownChart({
           <div className="analytics-hover-bar mono">
             <span>t = {fmtAxisTime(hovered.t_secs)}</span>
             {hovered.prep_ms != null && (
-              <span style={{ color: "#38bdf8" }}>Prep {hovered.prep_ms.toFixed(1)} ms</span>
+              <span style={{ color: "#38bdf8" }}>{t("Prep ")}{hovered.prep_ms.toFixed(1)} ms</span>
             )}
             {hovered.gpu_ms != null && (
               <span style={{ color: "#f59e0b" }}>GPU {hovered.gpu_ms.toFixed(1)} ms</span>
             )}
             {hovered.copyback_ms != null && (
-              <span style={{ color: "#f472b6" }}>Copyback {hovered.copyback_ms.toFixed(1)} ms</span>
+              <span style={{ color: "#f472b6" }}>{t("Copyback ")}{hovered.copyback_ms.toFixed(1)} ms</span>
             )}
           </div>
         )}
@@ -1005,6 +1009,7 @@ export function RunAnalyticsPanel({
   onSelectCompareLog,
   onSwitchToRawLog,
 }: RunAnalyticsPanelProps) {
+  const { t } = useTranslation();
   const phaseBands = useMemo(
     () => (timeseries ? buildPhaseBands(timeseries.fps_points) : []),
     [timeseries]
@@ -1018,7 +1023,7 @@ export function RunAnalyticsPanel({
   if (loading && !timeseries) {
     return (
       <div className="analytics-shell">
-        <div className="analytics-loading">Analyzing play log time series...</div>
+        <div className="analytics-loading">{t("Analyzing play log time series...")}</div>
       </div>
     );
   }
@@ -1028,9 +1033,9 @@ export function RunAnalyticsPanel({
       <div className="analytics-shell">
         <div className="notice-strip err">
           <AlertTriangle size={14} />
-          <span>Could not parse run analytics: {error}</span>
+          <span>{t("Could not parse run analytics: ")}{error}</span>
           <button type="button" className="btn" onClick={onSwitchToRawLog}>
-            Open Raw Log
+            {t("Open Raw Log")}
           </button>
         </div>
       </div>
@@ -1041,8 +1046,8 @@ export function RunAnalyticsPanel({
     return (
       <div className="analytics-shell">
         <div className="analytics-loading">
-          Select any <span className="mono">minixs-play-*.log</span> or{" "}
-          <span className="mono">minivi-play-*.log</span> above to view charts and session KPIs.
+          {t("Select any ")}<span className="mono">minixs-play-*.log</span> {t(" or")}{" "}
+          <span className="mono">minivi-play-*.log</span> {t(" above to view charts and session KPIs.")}
         </div>
       </div>
     );
@@ -1119,20 +1124,20 @@ export function RunAnalyticsPanel({
           {metadata.upscaler && <span className="lab-badge mono">{metadata.upscaler}</span>}
           {metadata.rt_mode && (
             <span className={`lab-badge mono ${metadata.rt_mode !== "Off" ? "warn" : ""}`}>
-              RT: {metadata.rt_mode}
+              {t("RT: ")}{metadata.rt_mode}
             </span>
           )}
           {metadata.fg_mode && metadata.fg_mode !== "Off" && (
-            <span className="lab-badge mono">FG: {metadata.fg_mode}</span>
+            <span className="lab-badge mono">{t("FG: ")}{metadata.fg_mode}</span>
           )}
           {metadata.stream_budget_mb != null && (
-            <span className="lab-badge mono">Budget {metadata.stream_budget_mb} MB</span>
+            <span className="lab-badge mono">{t("Budget ")}{metadata.stream_budget_mb} MB</span>
           )}
           {metadata.duration_secs != null && (
             <span className="analytics-meta-note mono">
-              Duration {fmtDuration(metadata.duration_secs)}
+              {t("Duration ")}{fmtDuration(metadata.duration_secs)}
               {metadata.shader_compile_secs != null && metadata.shader_compile_secs > 0
-                ? ` · Compiling ${fmtDuration(metadata.shader_compile_secs)}`
+                ? t(" · Compiling {0}", fmtDuration(metadata.shader_compile_secs))
                 : ""}
             </span>
           )}
@@ -1141,7 +1146,7 @@ export function RunAnalyticsPanel({
         <div className="analytics-compare-box">
           <GitCompare size={13} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
           <select
-            aria-label="Compare against another play log"
+            aria-label={t("Compare against another play log")}
             className="select mono"
             style={{ maxWidth: 250, height: 28, fontSize: 11.5 }}
             value={compareLogPath}
@@ -1149,7 +1154,7 @@ export function RunAnalyticsPanel({
             disabled={otherLogs.length === 0}
           >
             <option value="">
-              {otherLogs.length === 0 ? "No other logs to compare" : "Compare against..."}
+              {otherLogs.length === 0 ? t("No other logs to compare") : t("Compare against...")}
             </option>
             {otherLogs.map((f) => (
               <option key={f.path} value={f.path}>
@@ -1161,8 +1166,8 @@ export function RunAnalyticsPanel({
             <button
               type="button"
               className="icon-btn"
-              title="Clear comparison"
-              aria-label="Clear comparison"
+              title={t("Clear comparison")}
+              aria-label={t("Clear comparison")}
               onClick={() => onSelectCompareLog("")}
             >
               <X size={13} />
@@ -1176,12 +1181,10 @@ export function RunAnalyticsPanel({
         <div className="analytics-compare-strip">
           <span className="analytics-compare-label mono">
             {loadingCompare
-              ? "Loading baseline run..."
-              : `vs ${
-                  compareSeries?.metadata.minivi_version ??
+              ? t("Loading baseline run...")
+              : t("vs {0}:", compareSeries?.metadata.minivi_version ??
                   compareSeries?.metadata.file_name ??
-                  "baseline"
-                }:`}
+                  "baseline")}
           </span>
           {!loadingCompare && (
             <div className="analytics-delta-row mono">
@@ -1202,7 +1205,7 @@ export function RunAnalyticsPanel({
               )}
               {!deltaFps && !deltaVram && !deltaRam && !deltaPrep && !deltaGpu && (
                 <span style={{ color: "var(--text-muted)", fontSize: 11.5 }}>
-                  No overlapping in-world metrics between these two logs.
+                  {t("No overlapping in-world metrics between these two logs.")}
                 </span>
               )}
             </div>
@@ -1214,7 +1217,7 @@ export function RunAnalyticsPanel({
       <div className="analytics-kpi-grid">
         <div className="analytics-kpi-card">
           <div className="analytics-kpi-top">
-            <span className="analytics-kpi-label">In-World FPS</span>
+            <span className="analytics-kpi-label">{t("In-World FPS")}</span>
             {deltaFps && (
               <span className={`analytics-delta-pill compact mono ${deltaFps.tone}`}>
                 {deltaFps.text}
@@ -1225,14 +1228,13 @@ export function RunAnalyticsPanel({
             {fmtNum(kpis.avg_fps, 1, " avg")}
           </div>
           <div className="analytics-kpi-sub mono">
-            Med {fmtNum(kpis.median_fps, 1)} · P1 {fmtNum(kpis.p1_low_fps ?? kpis.p5_low_fps, 1)} ·
-            Max {fmtNum(kpis.max_fps, 1)}
+            {t("Med ")}{fmtNum(kpis.median_fps, 1)} · P1 {fmtNum(kpis.p1_low_fps ?? kpis.p5_low_fps, 1)} {t(" · Max ")}{fmtNum(kpis.max_fps, 1)}
           </div>
         </div>
 
         <div className="analytics-kpi-card">
           <div className="analytics-kpi-top">
-            <span className="analytics-kpi-label">Peak VRAM vs Budget</span>
+            <span className="analytics-kpi-label">{t("Peak VRAM vs Budget")}</span>
             {deltaVram && (
               <span className={`analytics-delta-pill compact mono ${deltaVram.tone}`}>
                 {deltaVram.text}
@@ -1248,16 +1250,16 @@ export function RunAnalyticsPanel({
           </div>
           <div className="analytics-kpi-sub mono">
             {kpis.peak_shared_vram_mb != null && kpis.peak_shared_vram_mb > 0
-              ? `Shared peak ${fmtGb(kpis.peak_shared_vram_mb)}`
+              ? t("Shared peak {0}", fmtGb(kpis.peak_shared_vram_mb))
               : vramOverBudget
-              ? "Hit DXGI budget ceiling"
-              : "Within DXGI budget"}
+              ? t("Hit DXGI budget ceiling")
+              : t("Within DXGI budget")}
           </div>
         </div>
 
         <div className="analytics-kpi-card">
           <div className="analytics-kpi-top">
-            <span className="analytics-kpi-label">Peak System RAM</span>
+            <span className="analytics-kpi-label">{t("Peak System RAM")}</span>
             {deltaRam && (
               <span className={`analytics-delta-pill compact mono ${deltaRam.tone}`}>
                 {deltaRam.text}
@@ -1269,14 +1271,14 @@ export function RunAnalyticsPanel({
           </div>
           <div className="analytics-kpi-sub mono">
             {kpis.peak_commit_mb != null
-              ? `Commit peak ${fmtGb(kpis.peak_commit_mb)}`
-              : "Working set peak"}
+              ? t("Commit peak {0}", fmtGb(kpis.peak_commit_mb))
+              : t("Working set peak")}
           </div>
         </div>
 
         <div className="analytics-kpi-card">
           <div className="analytics-kpi-top">
-            <span className="analytics-kpi-label">CPU Prep / GPU</span>
+            <span className="analytics-kpi-label">{t("CPU Prep / GPU")}</span>
             {deltaPrep && (
               <span className={`analytics-delta-pill compact mono ${deltaPrep.tone}`}>
                 {deltaPrep.text}
@@ -1287,40 +1289,40 @@ export function RunAnalyticsPanel({
             {fmtNum(kpis.median_prep_ms, 1, " ms")}
           </div>
           <div className="analytics-kpi-sub mono">
-            GPU {fmtNum(kpis.median_gpu_ms, 1, "ms")} · Copy{" "}
+            GPU {fmtNum(kpis.median_gpu_ms, 1, "ms")} {t(" · Copy")}{" "}
             {fmtNum(kpis.median_copyback_ms, 1, "ms")}
           </div>
         </div>
 
         <div className="analytics-kpi-card">
           <div className="analytics-kpi-top">
-            <span className="analytics-kpi-label">Windows &amp; Copies</span>
+            <span className="analytics-kpi-label">{t("Windows & Copies")}</span>
           </div>
           <div className="analytics-kpi-val mono">
             {kpis.in_world_windows}
             <span style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 400 }}>
-              /{kpis.total_windows} in-world
+              /{kpis.total_windows} {t(" in-world")}
             </span>
           </div>
           <div className="analytics-kpi-sub mono">
             {kpis.avg_copies_mb_per_frame != null
-              ? `Copies ${kpis.avg_copies_mb_per_frame.toFixed(1)} MB/frame`
-              : `In-world ${fmtDuration(metadata.in_world_duration_secs)}`}
+              ? t("Copies {0} MB/frame", kpis.avg_copies_mb_per_frame.toFixed(1))
+              : t("In-world {0}", fmtDuration(metadata.in_world_duration_secs))}
           </div>
         </div>
 
         <div className="analytics-kpi-card">
           <div className="analytics-kpi-top">
-            <span className="analytics-kpi-label">Stability</span>
+            <span className="analytics-kpi-label">{t("Stability")}</span>
           </div>
           <div
             className="analytics-kpi-val mono"
             style={{ color: kpis.error_count > 0 ? "var(--err)" : "var(--text-primary)" }}
           >
-            {kpis.error_count} err · {kpis.warning_count} warn
+            {kpis.error_count} {t(" err · ")}{kpis.warning_count} {t(" warn")}
           </div>
           <div className="analytics-kpi-sub mono">
-            Dropped draws: {kpis.dropped_draws_total.toLocaleString()}
+            {t("Dropped draws: ")}{kpis.dropped_draws_total.toLocaleString()}
           </div>
         </div>
       </div>
@@ -1334,9 +1336,9 @@ export function RunAnalyticsPanel({
               className={`notice-strip ${d.severity === "error" ? "err" : "warn"}`}
               style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}
             >
-              <strong>{d.title}</strong>
+              <strong>{t(d.title)}</strong>
               <span style={{ color: "var(--text-secondary)" }}>
-                {d.explanation} — {d.suggestion}
+                {t(d.explanation)} — {t(d.suggestion)}
               </span>
             </div>
           ))}

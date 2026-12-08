@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n";
 import { AlertTriangle, X } from "lucide-react";
 
 import { PreloadProgressBar } from "./PreloadProgressBar";
@@ -82,6 +83,7 @@ export function SetupView({
   onSkipWarmup,
   onStopProcess,
 }: SetupViewProps) {
+  const { t } = useTranslation();
   const isBusy =
     processStatus.phase === "running" ||
     processStatus.phase === "preloading" ||
@@ -95,19 +97,19 @@ export function SetupView({
     <div className="view-pad">
       <div className="view-head">
         <div>
-          <h1 className="view-title">Setup &amp; Preflight</h1>
+          <h1 className="view-title">{t("Setup & Preflight")}</h1>
           <p className="view-sub">
-            Verify your game folder read-only and install optional runtime components.
+            {t("Verify your game folder read-only and install optional runtime components.")}
           </p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           {isBusy && (
             <button type="button" className="btn" onClick={onStopProcess}>
-              Stop Task
+              {t("Stop Task")}
             </button>
           )}
           <button type="button" className="btn" onClick={onRefreshPreflight}>
-            Recheck
+            {t("Recheck")}
           </button>
         </div>
       </div>
@@ -115,7 +117,7 @@ export function SetupView({
       {/* Game Folder / Executable */}
       <section className="section-block">
         <div className="section-heading">
-          <span>Game Folder</span>
+          <span>{t("Game Folder")}</span>
           <span
             style={{
               color: preflight.title_dir_valid
@@ -126,10 +128,10 @@ export function SetupView({
             }}
           >
             {preflight.title_dir_valid
-              ? "Verified"
+              ? t("Verified")
               : titleDirCorrupt
-              ? "Invalid folder layout"
-              : "Not selected"}
+              ? t("Invalid folder layout")
+              : t("Not selected")}
           </span>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -141,23 +143,22 @@ export function SetupView({
             value={config.title_exe ?? config.title_dir ?? "No game folder or executable selected"}
           />
           <button type="button" className="btn btn-primary" onClick={onPickTitleDir}>
-            Browse Game Folder...
+            {t("Browse Game Folder...")}
           </button>
           <button
             type="button"
             className="btn"
             onClick={onPickTitleExe}
-            title="Select your Xbox/GDK game .exe directly (NOT MiniXS.exe or MiniVI.exe)"
+            title={t("Select your Xbox/GDK game .exe directly (NOT MiniXS.exe or MiniVI.exe)")}
           >
-            Pick Game .exe...
+            {t("Pick Game .exe...")}
           </button>
         </div>
         <span className="flat-row-sub">
-          Select the root folder containing your Xbox/GDK game files (with{" "}
-          <span className="mono">MicrosoftGame.config</span> and its intact{" "}
-          <span className="mono">data\</span> subfolder) &mdash; NOT{" "}
-          <span className="mono">MiniXS.exe</span> or this launcher. MiniXS builds are downloaded
-          and managed automatically on the Play screen.
+          {t("Select the root folder containing your Xbox/GDK game files (with")}{" "}
+          <span className="mono">MicrosoftGame.config</span> {t(" and its intact")}{" "}
+          <span className="mono">data\</span> {t(" subfolder) — NOT")}{" "}
+          <span className="mono">MiniXS.exe</span> {t(" or this launcher. MiniXS builds are downloaded and managed automatically on the Play screen.")}
         </span>
         {titleDirCorrupt && titleDirItem && (
           <div className="game-folder-error" role="alert">
@@ -170,13 +171,13 @@ export function SetupView({
         {gameFolderError && (
           <div className="game-folder-error" role="alert">
             <AlertTriangle size={15} strokeWidth={1.75} />
-            <span style={{ flex: 1 }}>{gameFolderError}</span>
+            <span style={{ flex: 1 }}>{t(gameFolderError)}</span>
             <button
               type="button"
               className="icon-btn"
               onClick={onDismissGameFolderError}
-              title="Dismiss error"
-              aria-label="Dismiss error"
+              title={t("Dismiss error")}
+              aria-label={t("Dismiss error")}
             >
               <X size={13} strokeWidth={1.75} />
             </button>
@@ -187,7 +188,7 @@ export function SetupView({
       {/* Runtime Dependencies Table */}
       <section className="section-block">
         <div className="section-heading">
-          <span>Runtime Dependencies &amp; Cache</span>
+          <span>{t("Runtime Dependencies & Cache")}</span>
           <span className="mono" style={{ fontWeight: 400 }}>
             %LOCALAPPDATA%\victory
           </span>
@@ -202,11 +203,11 @@ export function SetupView({
                   style={{ marginTop: 6 }}
                 />
                 <div className="flat-row-main">
-                  <span className="flat-row-title">{item.label}</span>
+                  <span className="flat-row-title">{t(item.label)}</span>
                   <span className="flat-row-sub" style={{ color: "var(--text-primary)" }}>
-                    {item.summary}
+                    {t(item.summary)}
                   </span>
-                  <span className="flat-row-sub">{item.detail}</span>
+                  <span className="flat-row-sub">{t(item.detail)}</span>
                 </div>
               </div>
 
@@ -228,17 +229,17 @@ export function SetupView({
                     }
                     onClick={() => onRunHelper(item.helper_action!)}
                   >
-                    {helperLabel(item.helper_action, item.status, item.summary)}
+                    {t(helperLabel(item.helper_action, item.status, item.summary))}
                   </button>
                   {item.helper_action === "nv-profile" && (
                     <button
                       type="button"
                       className="btn"
                       disabled={isBusy || !preflight.build_valid}
-                      title="Revert NVIDIA Shader Heap profile via Administrator UAC (nv-profile --remove)"
+                      title={t("Revert NVIDIA Shader Heap profile via Administrator UAC (nv-profile --remove)")}
                       onClick={() => onRunHelper("nv-profile-remove")}
                     >
-                      Revert
+                      {t("Revert")}
                     </button>
                   )}
                 </div>
@@ -251,9 +252,9 @@ export function SetupView({
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <span className="dot" style={{ marginTop: 6 }} />
                 <div className="flat-row-main">
-                  <span className="flat-row-title">MFG Unlocker (Optional, RTX 20 / 30)</span>
+                  <span className="flat-row-title">{t("MFG Unlocker (Optional, RTX 20 / 30)")}</span>
                   <span className="flat-row-sub">
-                    Third-party mod unlocking DLSS Frame Gen on RTX 20/30 cards. Toggle via F1 in-game.
+                    {t("Third-party mod unlocking DLSS Frame Gen on RTX 20/30 cards. Toggle via F1 in-game.")}
                   </span>
                 </div>
               </div>
@@ -263,7 +264,7 @@ export function SetupView({
                 disabled={isBusy || !preflight.build_valid}
                 onClick={() => onRunHelper("get-mfg")}
               >
-                Install MFG
+                {t("Install MFG")}
               </button>
             </div>
           )}
@@ -271,15 +272,14 @@ export function SetupView({
 
         <div className="notice-strip" style={{ marginTop: 10 }}>
           <span>
-            <strong>First launch tip:</strong> The very first launch compiles GPU pipelines once
-            (~5&ndash;15 min); every launch after that starts in ~25 seconds.
+            <strong>{t("First launch tip:")}</strong> {t(" The very first launch compiles GPU pipelines once (~5–15 min); every launch after that starts in ~25 seconds.")}
           </span>
         </div>
 
         {preflight.mod_proxy_dlls.length > 0 && (
           <div className="notice-strip" style={{ marginTop: 8 }}>
             <span>
-              Proxy DLLs beside build:{" "}
+              {t("Proxy DLLs beside build:")}{" "}
               <span className="mono">{preflight.mod_proxy_dlls.join(", ")}</span>
             </span>
           </div>
@@ -301,9 +301,9 @@ export function SetupView({
       {(isBusy || recentLogs.length > 0) && (
         <section className="section-block">
           <div className="section-heading">
-            <span>Task Output</span>
+            <span>{t("Task Output")}</span>
             <span className="mono" style={{ fontWeight: 400 }}>
-              {processStatus.message}
+              {t(processStatus.message)}
             </span>
           </div>
           <div

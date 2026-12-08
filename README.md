@@ -27,6 +27,12 @@ Everyday players and testers can install verified `v*` GitHub Releases (`MiniXS.
 
 ## Building From Source
 
+The interface supports English and Simplified Chinese. Choose **Settings → Language**
+to switch immediately. The selection is saved locally and shared with the updater
+window. On first use, Chinese system locales select Simplified Chinese and other
+locales use English. Translation strings live in src/i18n/zh-CN.ts and can use
+numbered placeholders such as {0}. Run npm run test:i18n to validate them.
+
 ```powershell
 npm install
 cd src-tauri
