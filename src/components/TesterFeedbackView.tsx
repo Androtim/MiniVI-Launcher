@@ -22,6 +22,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
+import { intlLocale, t, tk, tn, useLocale } from "../i18n";
 
 import {
   compressFeedbackScreenshot,
@@ -82,38 +83,38 @@ interface TesterFeedbackViewProps {
 type FeedFilter = "all" | "open" | "triaged" | "fixed" | "mine";
 
 const QUICK_CATEGORIES: { value: TesterFeedbackCategory; label: string }[] = [
-  { value: "crash", label: "Bug / Crash" },
-  { value: "perf", label: "Stutter / FPS" },
-  { value: "visual", label: "Visual / Graphics" },
-  { value: "suggestion", label: "Idea / Feedback" },
+  { value: "crash", label: tk("Bug / Crash") },
+  { value: "perf", label: tk("Stutter / FPS") },
+  { value: "visual", label: tk("Visual / Graphics") },
+  { value: "suggestion", label: tk("Idea / Feedback") },
 ];
 
 const CATEGORIES: { value: TesterFeedbackCategory; label: string }[] = [
-  { value: "crash", label: "Crash / Hang" },
-  { value: "visual", label: "Visual / Graphics" },
-  { value: "perf", label: "Performance / Stutter" },
-  { value: "latency", label: "Frame Pacing / Latency" },
-  { value: "input", label: "Input / Controls" },
-  { value: "launcher", label: "Launcher" },
-  { value: "suggestion", label: "Suggestion" },
+  { value: "crash", label: tk("Crash / Hang") },
+  { value: "visual", label: tk("Visual / Graphics") },
+  { value: "perf", label: tk("Performance / Stutter") },
+  { value: "latency", label: tk("Frame Pacing / Latency") },
+  { value: "input", label: tk("Input / Controls") },
+  { value: "launcher", label: tk("Launcher") },
+  { value: "suggestion", label: tk("Suggestion") },
 ];
 
 const SEVERITIES: { value: TesterFeedbackSeverity; label: string }[] = [
-  { value: "blocker", label: "Blocker" },
-  { value: "high", label: "High" },
-  { value: "medium", label: "Medium" },
-  { value: "low", label: "Low" },
+  { value: "blocker", label: tk("Blocker") },
+  { value: "high", label: tk("High") },
+  { value: "medium", label: tk("Medium") },
+  { value: "low", label: tk("Low") },
 ];
 
 const REPROS: { value: TesterFeedbackRepro; label: string }[] = [
-  { value: "always", label: "Always" },
-  { value: "sometimes", label: "Sometimes" },
-  { value: "once", label: "Once" },
+  { value: "always", label: tk("Always") },
+  { value: "sometimes", label: tk("Sometimes") },
+  { value: "once", label: tk("Once") },
 ];
 
 function formatRelativeTime(raw: string): string {
   const trimmed = raw.trim();
-  if (!trimmed) return "just now";
+  if (!trimmed) return t("just now");
   const numeric = Number(trimmed);
   const date =
     Number.isFinite(numeric) && /^\d+$/.test(trimmed)
@@ -121,11 +122,11 @@ function formatRelativeTime(raw: string): string {
       : new Date(trimmed);
   if (Number.isNaN(date.getTime())) return trimmed;
   const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
-  if (diffSec < 60) return "just now";
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
-  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-  if (diffSec < 86400 * 14) return `${Math.floor(diffSec / 86400)}d ago`;
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  if (diffSec < 60) return t("just now");
+  if (diffSec < 3600) return t("{n}m ago", { n: Math.floor(diffSec / 60) });
+  if (diffSec < 86400) return t("{n}h ago", { n: Math.floor(diffSec / 3600) });
+  if (diffSec < 86400 * 14) return t("{n}d ago", { n: Math.floor(diffSec / 86400) });
+  return date.toLocaleDateString(intlLocale(), { month: "short", day: "numeric" });
 }
 
 function formatRtShort(mode?: string | null): string | null {
@@ -133,7 +134,7 @@ function formatRtShort(mode?: string | null): string | null {
   const m = mode.toLowerCase();
   if (m === "hw" || m === "hw-rt") return "HW-RT";
   if (m === "sw" || m === "sw-rt") return "SW-RT";
-  if (m === "off") return "RT Off";
+  if (m === "off") return t("RT Off");
   return mode;
 }
 
@@ -141,7 +142,7 @@ function effectiveRtLabel(settings: LaunchSettings): string {
   const mode = settings.ray_tracing_mode ?? (settings.ray_tracing ? "sw" : "off");
   if (mode === "hw") return "HW-RT";
   if (mode === "sw") return "SW-RT";
-  return "RT Off";
+  return t("RT Off");
 }
 
 function effectiveResLabel(settings: LaunchSettings): string {
@@ -165,10 +166,10 @@ function statusClassName(status: string): string {
 
 function statusDisplayLabel(status: string): string {
   const s = status.trim().toLowerCase();
-  if (s === "fixed") return "Fixed";
-  if (s === "triaged") return "Triaged";
-  if (s === "wontfix") return "Won't Fix";
-  return "Open";
+  if (s === "fixed") return t("Fixed");
+  if (s === "triaged") return t("Triaged");
+  if (s === "wontfix") return t("Won't Fix");
+  return t("Open");
 }
 
 function baseFileName(p: string): string {
@@ -205,7 +206,7 @@ function normalizePublicItem(
   return {
     id: r.id,
     received_at: r.received_at,
-    author: r.author || (r.is_anonymous ? "Verified Tester" : "Tester"),
+    author: r.author || (r.is_anonymous ? t("Verified Tester") : t("Tester")),
     is_anonymous: r.is_anonymous,
     category: r.category,
     severity: r.severity,
@@ -237,7 +238,7 @@ function normalizeMyReportItem(
   return {
     id: r.id,
     received_at: r.received_at,
-    author: r.show_name ? testerName : `${testerName} (publicly Anonymous)`,
+    author: r.show_name ? testerName : t("{name} (publicly Anonymous)", { name: testerName }),
     is_anonymous: !r.show_name,
     category: r.category,
     severity: r.severity,
@@ -288,6 +289,7 @@ export function TesterFeedbackView({
   onPickLogFile,
   onSubmitFeedback,
 }: TesterFeedbackViewProps) {
+  const locale = useLocale();
   // Inline tester key unlock bar & guest application tab state
   const [guestMode, setGuestMode] = useState<"key" | "apply">("apply");
   const applySectionRef = useRef<HTMLDivElement | null>(null);
@@ -436,7 +438,7 @@ export function TesterFeedbackView({
       if (res.ok) {
         setPublicReports(res.reports);
       } else {
-        setFeedError(res.error ?? "Could not load the QA feed.");
+        setFeedError(res.error ?? t("Could not load the QA feed."));
       }
     } catch (e) {
       setFeedError(e instanceof Error ? e.message : String(e));
@@ -454,7 +456,7 @@ export function TesterFeedbackView({
       if (res.ok) {
         setMyReports(res.reports);
       } else {
-        setFeedError(res.error ?? "Could not load your submitted reports.");
+        setFeedError(res.error ?? t("Could not load your submitted reports."));
       }
     } catch (e) {
       setFeedError(e instanceof Error ? e.message : String(e));
@@ -507,7 +509,7 @@ export function TesterFeedbackView({
       if (res.verify.ok) {
         setKeyDraft("");
       } else {
-        setKeyError(res.verify.error ?? "Could not verify tester invite key.");
+        setKeyError(res.verify.error ?? t("Could not verify tester invite key."));
       }
     } catch (err) {
       setKeyError(err instanceof Error ? err.message : String(err));
@@ -537,15 +539,15 @@ export function TesterFeedbackView({
     e.preventDefault();
     if (submittingApplication) return;
     if (applyContactTrimmed.length < 2 || applyContactTrimmed.length > 64) {
-      setApplyError("Contact username must be between 2 and 64 characters.");
+      setApplyError(t("Contact username must be between 2 and 64 characters."));
       return;
     }
     if (applyDesiredNameTrimmed.length < 2 || applyDesiredNameTrimmed.length > 40) {
-      setApplyError("Desired display name must be between 2 and 40 characters.");
+      setApplyError(t("Desired display name must be between 2 and 40 characters."));
       return;
     }
     if (applyReasonTrimmed.length < 10 || applyReasonTrimmed.length > 1500) {
-      setApplyError("Please tell us why you want to become a tester (10–1500 characters).");
+      setApplyError(t("Please tell us why you want to become a tester (10–1500 characters)."));
       return;
     }
     setSubmittingApplication(true);
@@ -564,7 +566,7 @@ export function TesterFeedbackView({
         setSubmittedAppId(res.id ?? 0);
         setApplyError(null);
       } else {
-        setApplyError(res.error ?? "Could not submit your tester application.");
+        setApplyError(res.error ?? t("Could not submit your tester application."));
       }
     } catch (err) {
       setApplyError(err instanceof Error ? err.message : String(err));
@@ -590,11 +592,11 @@ export function TesterFeedbackView({
     if (!testerName || savingName) return;
     const trimmed = nameDraft.trim();
     if (trimmed.length < 2) {
-      setNameError("Display name must be at least 2 characters.");
+      setNameError(t("Display name must be at least 2 characters."));
       return;
     }
     if (trimmed.length > 40) {
-      setNameError("Display name must be 40 characters or fewer.");
+      setNameError(t("Display name must be 40 characters or fewer."));
       return;
     }
     if (trimmed === testerName) {
@@ -622,12 +624,12 @@ export function TesterFeedbackView({
   const handleAddScreenshotFiles = async (rawFiles: FileList | File[]) => {
     const files = Array.from(rawFiles).filter((f) => f.type.startsWith("image/"));
     if (files.length === 0) {
-      setImageError("Please choose or paste PNG, JPEG, or WebP screenshot images.");
+      setImageError(t("Please choose or paste PNG, JPEG, or WebP screenshot images."));
       return;
     }
     const remaining = MAX_FEEDBACK_IMAGES - attachedImages.length;
     if (remaining <= 0) {
-      setImageError(`You can attach up to ${MAX_FEEDBACK_IMAGES} screenshots per report.`);
+      setImageError(t("You can attach up to {max} screenshots per report.", { max: MAX_FEEDBACK_IMAGES }));
       return;
     }
     const slice = files.slice(0, remaining);
@@ -647,7 +649,11 @@ export function TesterFeedbackView({
       setAttachedImages((prev) => [...prev, ...added].slice(0, MAX_FEEDBACK_IMAGES));
     }
     if (files.length > remaining) {
-      errs.push(`Only the first ${remaining} image${remaining === 1 ? "" : "s"} were added (max ${MAX_FEEDBACK_IMAGES}).`);
+      errs.push(
+        remaining === 1
+          ? t("Only the first image was added (max {max}).", { max: MAX_FEEDBACK_IMAGES })
+          : t("Only the first {count} images were added (max {max}).", { count: remaining, max: MAX_FEEDBACK_IMAGES })
+      );
     }
     if (errs.length > 0) {
       setImageError(errs.join(" "));
@@ -763,7 +769,7 @@ export function TesterFeedbackView({
           loadMyReports();
         }
       } else {
-        setSubmitError(res.error ?? "Feedback submission failed.");
+        setSubmitError(res.error ?? t("Feedback submission failed."));
       }
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : String(err));
@@ -801,7 +807,7 @@ export function TesterFeedbackView({
     const base = publicReports.map((r) => normalizePublicItem(r, telemetryEndpointUrl));
     if (filter === "all") return base;
     return base.filter((r) => r.status.toLowerCase() === filter);
-  }, [filter, myReports, publicReports, testerName, telemetryEndpointUrl]);
+  }, [filter, myReports, publicReports, testerName, telemetryEndpointUrl, locale]);
 
   const vramGb = Math.round(hardware.gpu.vram_mb / 1024);
 
@@ -809,9 +815,9 @@ export function TesterFeedbackView({
     <div className="view-page qa-hub">
       <div className="view-head">
         <div>
-          <h1 className="view-title">QA &amp; Feedback</h1>
+          <h1 className="view-title">{t("QA & Feedback")}</h1>
           <p className="view-sub">
-            Live issues, fixes, and suggestions tracked with MiniXS&apos;s selected testers.
+            {t("Live issues, fixes, and suggestions tracked with MiniXS's selected testers.")}
           </p>
         </div>
       </div>
@@ -826,7 +832,7 @@ export function TesterFeedbackView({
                 {editingName ? (
                   <div className="qa-rename-wrap">
                     <div className="qa-rename-form">
-                      <span className="qa-access-name">Verified Tester:</span>
+                      <span className="qa-access-name">{t("Verified Tester:")}</span>
                       <input
                         type="text"
                         className="text-input qa-rename-input mono"
@@ -834,7 +840,7 @@ export function TesterFeedbackView({
                         maxLength={40}
                         autoFocus
                         disabled={savingName}
-                        aria-label="Tester display name"
+                        aria-label={t("Tester display name")}
                         onChange={(e) => {
                           setNameDraft(e.target.value);
                           if (nameError) setNameError(null);
@@ -856,7 +862,7 @@ export function TesterFeedbackView({
                         onClick={() => void handleSaveRename()}
                       >
                         <Check size={12} />
-                        <span>{savingName ? "Saving..." : "Save"}</span>
+                        <span>{savingName ? t("Saving...") : t("Save")}</span>
                       </button>
                       <button
                         type="button"
@@ -864,7 +870,7 @@ export function TesterFeedbackView({
                         disabled={savingName}
                         onClick={handleCancelRename}
                       >
-                        Cancel
+                        {t("Cancel")}
                       </button>
                     </div>
                     {nameError && <div className="qa-rename-error">{nameError}</div>}
@@ -872,17 +878,17 @@ export function TesterFeedbackView({
                 ) : (
                   <span className="qa-access-name-row">
                     <span className="qa-access-name">
-                      Verified Tester: <strong className="mono">{testerName}</strong>
+                      {t("Verified Tester:")} <strong className="mono">{testerName}</strong>
                     </span>
                     <button
                       type="button"
                       className="qa-rename-btn"
-                      title="Edit display name"
-                      aria-label="Edit display name"
+                      title={t("Edit display name")}
+                      aria-label={t("Edit display name")}
                       onClick={handleStartRename}
                     >
                       <Pencil size={11} />
-                      <span>Rename</span>
+                      <span>{t("Rename")}</span>
                     </button>
                   </span>
                 )}
@@ -893,7 +899,7 @@ export function TesterFeedbackView({
                   <div className="qa-token-actions">
                     <span
                       className="qa-token-mask mono"
-                      title="Your tester token stays hidden on screen so screenshots never leak it"
+                      title={t("Your tester token stays hidden on screen so screenshots never leak it")}
                     >
                       <KeyRound size={11} />
                       <span>mxs_t_••••••</span>
@@ -902,12 +908,12 @@ export function TesterFeedbackView({
                       <button
                         type="button"
                         className="qa-token-btn"
-                        title="Copy !verify command to DM MiniVI_Bot on Fluxer and unlock #testers"
+                        title={t("Copy !verify command to DM MiniVI_Bot on Fluxer and unlock #testers")}
                         onClick={() => void handleCopyTokenAction("verify")}
                       >
                         {copiedTokenKind === "verify" ? <Check size={11} /> : <Copy size={11} />}
                         <span>
-                          {copiedTokenKind === "verify" ? "Copied !verify" : "Copy !verify Command"}
+                          {copiedTokenKind === "verify" ? t("Copied !verify") : t("Copy !verify Command")}
                         </span>
                       </button>
                     )}
@@ -915,11 +921,11 @@ export function TesterFeedbackView({
                       <button
                         type="button"
                         className="qa-token-btn"
-                        title="Copy your saved tester invite token to clipboard"
+                        title={t("Copy your saved tester invite token to clipboard")}
                         onClick={() => void handleCopyTokenAction("token")}
                       >
                         {copiedTokenKind === "token" ? <Check size={11} /> : <Copy size={11} />}
-                        <span>{copiedTokenKind === "token" ? "Copied Token" : "Copy Token"}</span>
+                        <span>{copiedTokenKind === "token" ? t("Copied Token") : t("Copy Token")}</span>
                       </button>
                     )}
                   </div>
@@ -937,7 +943,7 @@ export function TesterFeedbackView({
                 }}
               >
                 {composerOpen ? <X size={13} /> : <Plus size={13} />}
-                <span>{composerOpen ? "Close Composer" : "New Report"}</span>
+                <span>{composerOpen ? t("Close Composer") : t("New Report")}</span>
               </button>
               <button
                 type="button"
@@ -957,7 +963,7 @@ export function TesterFeedbackView({
                 }}
               >
                 <LogOut size={13} />
-                <span>{signingOut ? "Signing out..." : "Sign out"}</span>
+                <span>{signingOut ? t("Signing out...") : t("Sign out")}</span>
               </button>
             </div>
           </div>
@@ -967,14 +973,13 @@ export function TesterFeedbackView({
               <div className="qa-access-guest-copy">
                 <div className="qa-access-guest-title">
                   {guestMode === "apply" ? <UserPlus size={14} /> : <KeyRound size={14} />}
-                  <span>Selected Tester Program</span>
+                  <span>{t("Selected Tester Program")}</span>
                 </div>
                 <p className="qa-access-guest-sub">
-                  Everyone can follow live issues and developer updates below. Enter your invite key
-                  or apply to help test MiniXS v2.0 builds across different GPUs.
+                  {t("Everyone can follow live issues and developer updates below. Enter your invite key or apply to help test MiniXS v2.0 builds across different GPUs.")}
                 </p>
               </div>
-              <div className="qa-guest-tabs" role="tablist" aria-label="Tester access options">
+              <div className="qa-guest-tabs" role="tablist" aria-label={t("Tester access options")}>
                 <button
                   type="button"
                   role="tab"
@@ -983,7 +988,7 @@ export function TesterFeedbackView({
                   onClick={() => setGuestMode("apply")}
                 >
                   <UserPlus size={12} />
-                  <span>Apply to Become a Tester</span>
+                  <span>{t("Apply to Become a Tester")}</span>
                 </button>
                 <button
                   type="button"
@@ -993,7 +998,7 @@ export function TesterFeedbackView({
                   onClick={() => setGuestMode("key")}
                 >
                   <KeyRound size={12} />
-                  <span>Enter Invite Key</span>
+                  <span>{t("Enter Invite Key")}</span>
                 </button>
               </div>
             </div>
@@ -1006,7 +1011,7 @@ export function TesterFeedbackView({
                     className="input mono qa-unlock-input"
                     autoComplete="off"
                     spellCheck={false}
-                    placeholder="Paste invite key (mxs_t_... or mvi_t_...)"
+                    placeholder={t("Paste invite key (mxs_t_... or mvi_t_...)")}
                     value={keyDraft}
                     onChange={(e) => {
                       setKeyDraft(e.target.value);
@@ -1018,7 +1023,7 @@ export function TesterFeedbackView({
                     className="btn btn-primary"
                     disabled={!keyDraft.trim() || verifyingKey}
                   >
-                    {verifyingKey ? "Verifying..." : "Unlock"}
+                    {verifyingKey ? t("Verifying...") : t("Unlock")}
                   </button>
                 </form>
                 {keyError && (
@@ -1033,16 +1038,15 @@ export function TesterFeedbackView({
                 <CheckCircle2 size={18} className="qa-apply-confirmed-icon" />
                 <div className="qa-apply-confirmed-body">
                   <div className="qa-apply-confirmed-title">
-                    <strong>Application submitted</strong>
+                    <strong>{t("Application submitted")}</strong>
                     <span className="qa-status-pill triaged mono">
-                      {submittedAppId > 0 ? `#${submittedAppId} · PENDING` : "PENDING"}
+                      {submittedAppId > 0 ? `#${submittedAppId} · ${t("PENDING")}` : t("PENDING")}
                     </span>
                   </div>
                   <p className="qa-apply-confirmed-sub">
-                    Thanks for applying! Your application is in review. Once approved, MiniXS
-                    Launcher will automatically claim and activate your invite key the next time you
-                    open the launcher or this tab — no DM needed. You can also paste a key manually
-                    under <strong>Enter Invite Key</strong> above.
+                    {tn("Thanks for applying! Your application is in review. Once approved, MiniXS Launcher will automatically claim and activate your invite key the next time you open the launcher or this tab — no DM needed. You can also paste a key manually under {key} above.", {
+                      key: <strong>{t("Enter Invite Key")}</strong>,
+                    })}
                   </p>
                   {onCheckTesterClaim && (
                     <div style={{ marginTop: 8 }}>
@@ -1053,7 +1057,7 @@ export function TesterFeedbackView({
                         onClick={() => void onCheckTesterClaim()}
                       >
                         <RefreshCw size={11} />
-                        <span>Check Approval Now</span>
+                        <span>{t("Check Approval Now")}</span>
                       </button>
                     </div>
                   )}
@@ -1064,8 +1068,8 @@ export function TesterFeedbackView({
                 <div className="qa-apply-grid-2">
                   <label className="qa-field">
                     <span className="qa-field-label">
-                      Contact Username <span className="qa-req">*</span>{" "}
-                      <span className="qa-field-hint">(Discord / Fluxer / GitHub handle)</span>
+                      {t("Contact Username")} <span className="qa-req">*</span>{" "}
+                      <span className="qa-field-hint">{t("(Discord / Fluxer / GitHub handle)")}</span>
                     </span>
                     <input
                       type="text"
@@ -1073,7 +1077,7 @@ export function TesterFeedbackView({
                       maxLength={64}
                       required
                       disabled={submittingApplication}
-                      placeholder="e.g. @yourhandle on Discord, Fluxer, or GitHub"
+                      placeholder={t("e.g. @yourhandle on Discord, Fluxer, or GitHub")}
                       value={applyContact}
                       onChange={(e) => {
                         setApplyContact(e.target.value);
@@ -1084,7 +1088,7 @@ export function TesterFeedbackView({
 
                   <label className="qa-field">
                     <span className="qa-field-label">
-                      Desired Display Name <span className="qa-req">*</span>
+                      {t("Desired Display Name")} <span className="qa-req">*</span>
                     </span>
                     <input
                       type="text"
@@ -1092,7 +1096,7 @@ export function TesterFeedbackView({
                       maxLength={40}
                       required
                       disabled={submittingApplication}
-                      placeholder="Name shown on QA reports (2–40 chars)"
+                      placeholder={t("Name shown on QA reports (2–40 chars)")}
                       value={applyDesiredName}
                       onChange={(e) => {
                         setApplyDesiredName(e.target.value);
@@ -1104,7 +1108,7 @@ export function TesterFeedbackView({
 
                 <div className="qa-grid-3">
                   <label className="qa-field">
-                    <span className="qa-field-label">Builds tested</span>
+                    <span className="qa-field-label">{t("Builds tested")}</span>
                     <input
                       type="number"
                       min={0}
@@ -1118,7 +1122,7 @@ export function TesterFeedbackView({
                   </label>
 
                   <label className="qa-field">
-                    <span className="qa-field-label">Test runs completed</span>
+                    <span className="qa-field-label">{t("Test runs completed")}</span>
                     <input
                       type="number"
                       min={0}
@@ -1132,7 +1136,7 @@ export function TesterFeedbackView({
                   </label>
 
                   <label className="qa-field">
-                    <span className="qa-field-label">PortWatch reports uploaded</span>
+                    <span className="qa-field-label">{t("PortWatch reports uploaded")}</span>
                     <input
                       type="number"
                       min={0}
@@ -1147,8 +1151,8 @@ export function TesterFeedbackView({
                 </div>
 
                 <div className="qa-apply-bool-row">
-                  <span className="qa-field-label">Have you ever run MiniXS / MiniVI before?</span>
-                  <div className="qa-yesno-group" role="radiogroup" aria-label="Have you ever run MiniXS / MiniVI before?">
+                  <span className="qa-field-label">{t("Have you ever run MiniXS / MiniVI before?")}</span>
+                  <div className="qa-yesno-group" role="radiogroup" aria-label={t("Have you ever run MiniXS / MiniVI before?")}>
                     <button
                       type="button"
                       role="radio"
@@ -1157,7 +1161,7 @@ export function TesterFeedbackView({
                       className={`qa-yesno-btn ${applyHasRunMiniVi ? "active" : ""}`}
                       onClick={() => setApplyHasRunMiniVi(true)}
                     >
-                      Yes
+                      {t("Yes")}
                     </button>
                     <button
                       type="button"
@@ -1167,16 +1171,16 @@ export function TesterFeedbackView({
                       className={`qa-yesno-btn ${!applyHasRunMiniVi ? "active" : ""}`}
                       onClick={() => setApplyHasRunMiniVi(false)}
                     >
-                      No
+                      {t("No")}
                     </button>
                   </div>
                 </div>
 
                 <label className="qa-field">
                   <span className="qa-field-label">
-                    Why do you want to become a tester? <span className="qa-req">*</span>{" "}
+                    {t("Why do you want to become a tester?")} <span className="qa-req">*</span>{" "}
                     <span className="qa-field-hint mono">
-                      ({applyReasonTrimmed.length}/1500, min 10)
+                      {t("({count}/1500, min 10)", { count: applyReasonTrimmed.length })}
                     </span>
                   </span>
                   <textarea
@@ -1185,7 +1189,7 @@ export function TesterFeedbackView({
                     maxLength={1500}
                     required
                     disabled={submittingApplication}
-                    placeholder="Share your testing experience, what hardware/scenarios you can test, and how you can help evaluate MiniXS v2.0..."
+                    placeholder={t("Share your testing experience, what hardware/scenarios you can test, and how you can help evaluate MiniXS v2.0...")}
                     value={applyReason}
                     onChange={(e) => {
                       setApplyReason(e.target.value);
@@ -1197,12 +1201,14 @@ export function TesterFeedbackView({
                 <div className="qa-apply-hw-note">
                   <ShieldCheck size={13} />
                   <span>
-                    Your GPU/RAM/OS specs (
-                    <span className="mono">
-                      {hardware.gpu.name} · {vramGb} GB · {hardware.system_ram_gb_label} ·{" "}
-                      {hardware.os_name.replace(/\s*\(Build\s+\d+\)/i, "")}
-                    </span>
-                    ) are attached automatically so we can balance hardware coverage.
+                    {tn("Your GPU/RAM/OS specs ({specs}) are attached automatically so we can balance hardware coverage.", {
+                      specs: (
+                        <span className="mono">
+                          {hardware.gpu.name} · {vramGb} GB · {hardware.system_ram_gb_label} ·{" "}
+                          {hardware.os_name.replace(/\s*\(Build\s+\d+\)/i, "")}
+                        </span>
+                      ),
+                    })}
                   </span>
                 </div>
 
@@ -1220,7 +1226,7 @@ export function TesterFeedbackView({
                     disabled={!canSubmitApplication}
                   >
                     <Send size={13} />
-                    <span>{submittingApplication ? "Submitting..." : "Submit Application"}</span>
+                    <span>{submittingApplication ? t("Submitting...") : t("Submit Application")}</span>
                   </button>
                 </div>
               </form>
@@ -1234,8 +1240,8 @@ export function TesterFeedbackView({
         <section className="qa-composer-card" onPaste={handleComposerPaste}>
           <div className="qa-composer-head">
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <h2>New Feedback Report</h2>
-              <div className="seg" role="tablist" aria-label="Feedback composer mode">
+              <h2>{t("New Feedback Report")}</h2>
+              <div className="seg" role="tablist" aria-label={t("Feedback composer mode")}>
                 <button
                   type="button"
                   role="tab"
@@ -1248,7 +1254,7 @@ export function TesterFeedbackView({
                     }
                   }}
                 >
-                  Quick Report
+                  {t("Quick Report")}
                 </button>
                 <button
                   type="button"
@@ -1257,7 +1263,7 @@ export function TesterFeedbackView({
                   className={!isQuickMode ? "active" : ""}
                   onClick={() => setReportMode("detailed")}
                 >
-                  Detailed Report
+                  {t("Detailed Report")}
                 </button>
               </div>
             </div>
@@ -1266,7 +1272,7 @@ export function TesterFeedbackView({
                 ? `${selectedChoiceObj.minivi_version ?? activeBuildVersion ?? "MiniVI"} · ${
                     selectedChoiceObj.res ?? effectiveResLabel(settings)
                   } · ${formatRtShort(selectedChoiceObj.rt_mode) ?? effectiveRtLabel(settings)}`
-                : `${activeBuildVersion ?? "no build"} · ${effectiveResLabel(settings)} · ${effectiveRtLabel(
+                : `${activeBuildVersion ?? t("no build")} · ${effectiveResLabel(settings)} · ${effectiveRtLabel(
                     settings
                   )} · ${activeProfileId}`}
             </span>
@@ -1276,8 +1282,8 @@ export function TesterFeedbackView({
             {isQuickMode ? (
               <>
                 <div className="qa-field">
-                  <span className="qa-field-label">Category</span>
-                  <div className="qa-quick-cats" role="radiogroup" aria-label="Quick report category">
+                  <span className="qa-field-label">{t("Category")}</span>
+                  <div className="qa-quick-cats" role="radiogroup" aria-label={t("Quick report category")}>
                     {QUICK_CATEGORIES.map((c) => (
                       <button
                         key={c.value}
@@ -1287,7 +1293,7 @@ export function TesterFeedbackView({
                         className={`qa-quick-cat-pill ${category === c.value ? "active" : ""}`}
                         onClick={() => setCategory(c.value)}
                       >
-                        {c.label}
+                        {t(c.label)}
                       </button>
                     ))}
                   </div>
@@ -1295,9 +1301,9 @@ export function TesterFeedbackView({
 
                 <label className="qa-field">
                   <span className="field-label-row">
-                    <span className="qa-field-label">What happened?</span>
+                    <span className="qa-field-label">{t("What happened?")}</span>
                     <span className="tester-char-count mono">
-                      {detailsTrimmed.length}/4000 · Ctrl+V pastes screenshots
+                      {t("{count}/4000 · Ctrl+V pastes screenshots", { count: detailsTrimmed.length })}
                     </span>
                   </span>
                   <textarea
@@ -1306,7 +1312,7 @@ export function TesterFeedbackView({
                     maxLength={4000}
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
-                    placeholder="Quick note on the bug, stutter, visual issue, or idea (min 4 chars) — title is generated automatically..."
+                    placeholder={t("Quick note on the bug, stutter, visual issue, or idea (min 4 chars) — title is generated automatically...")}
                     required
                   />
                 </label>
@@ -1315,7 +1321,7 @@ export function TesterFeedbackView({
               <>
                 <div className="qa-grid-3">
                   <label className="qa-field">
-                    <span className="qa-field-label">Category</span>
+                    <span className="qa-field-label">{t("Category")}</span>
                     <select
                       className="select qa-control"
                       value={category}
@@ -1323,14 +1329,14 @@ export function TesterFeedbackView({
                     >
                       {CATEGORIES.map((c) => (
                         <option key={c.value} value={c.value}>
-                          {c.label}
+                          {t(c.label)}
                         </option>
                       ))}
                     </select>
                   </label>
 
                   <label className="qa-field">
-                    <span className="qa-field-label">Severity</span>
+                    <span className="qa-field-label">{t("Severity")}</span>
                     <select
                       className="select qa-control"
                       value={severity}
@@ -1338,14 +1344,14 @@ export function TesterFeedbackView({
                     >
                       {SEVERITIES.map((s) => (
                         <option key={s.value} value={s.value}>
-                          {s.label}
+                          {t(s.label)}
                         </option>
                       ))}
                     </select>
                   </label>
 
                   <label className="qa-field">
-                    <span className="qa-field-label">Reproducibility</span>
+                    <span className="qa-field-label">{t("Reproducibility")}</span>
                     <select
                       className="select qa-control"
                       value={repro}
@@ -1353,7 +1359,7 @@ export function TesterFeedbackView({
                     >
                       {REPROS.map((r) => (
                         <option key={r.value} value={r.value}>
-                          {r.label}
+                          {t(r.label)}
                         </option>
                       ))}
                     </select>
@@ -1363,7 +1369,7 @@ export function TesterFeedbackView({
                 <div className="qa-grid-2">
                   <label className="qa-field">
                     <span className="field-label-row">
-                      <span className="qa-field-label">Title</span>
+                      <span className="qa-field-label">{t("Title")}</span>
                       <span className="tester-char-count mono">{titleTrimmed.length}/140</span>
                     </span>
                     <input
@@ -1372,14 +1378,14 @@ export function TesterFeedbackView({
                       maxLength={140}
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder="Short summary of the issue or suggestion (3–140 chars)"
+                      placeholder={t("Short summary of the issue or suggestion (3–140 chars)")}
                       required
                     />
                   </label>
 
                   <label className="qa-field">
                     <span className="field-label-row">
-                      <span className="qa-field-label">Scene / Area (optional)</span>
+                      <span className="qa-field-label">{t("Scene / Area (optional)")}</span>
                       <span className="tester-char-count mono">{location.trim().length}/140</span>
                     </span>
                     <input
@@ -1388,14 +1394,14 @@ export function TesterFeedbackView({
                       maxLength={140}
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      placeholder="e.g. Intro interior / highway / menu"
+                      placeholder={t("e.g. Intro interior / highway / menu")}
                     />
                   </label>
                 </div>
 
                 <label className="qa-field">
                   <span className="field-label-row">
-                    <span className="qa-field-label">Details &amp; Steps to Reproduce</span>
+                    <span className="qa-field-label">{t("Details & Steps to Reproduce")}</span>
                     <span className="tester-char-count mono">{detailsTrimmed.length}/4000</span>
                   </span>
                   <textarea
@@ -1404,7 +1410,7 @@ export function TesterFeedbackView({
                     maxLength={4000}
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
-                    placeholder="What happened, what you expected, and steps to reproduce (10–4000 chars)..."
+                    placeholder={t("What happened, what you expected, and steps to reproduce (10–4000 chars)...")}
                     required
                   />
                 </label>
@@ -1417,12 +1423,13 @@ export function TesterFeedbackView({
                 <span className="qa-field-label" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   <ImageIcon size={13} />
                   <span>
-                    Screenshots ({attachedImages.length}/{MAX_FEEDBACK_IMAGES})
+                    {t("Screenshots ({count}/{max})", { count: attachedImages.length, max: MAX_FEEDBACK_IMAGES })}
                   </span>
                 </span>
                 <span className="qa-attach-hint">
-                  Drop, pick, or paste (<span className="mono">Ctrl+V</span>) &mdash; auto-resized
-                  &le; 1280px WebP/JPEG (&le; 250 KB)
+                  {tn("Drop, pick, or paste ({ctrlv}) — auto-resized ≤ 1280px WebP/JPEG (≤ 250 KB)", {
+                    ctrlv: <span className="mono">Ctrl+V</span>,
+                  })}
                 </span>
               </div>
 
@@ -1462,10 +1469,10 @@ export function TesterFeedbackView({
                     <Upload size={13} />
                     <span>
                       {compressingImages
-                        ? "Compressing screenshot..."
+                        ? t("Compressing screenshot...")
                         : attachedImages.length >= MAX_FEEDBACK_IMAGES
-                        ? `Maximum ${MAX_FEEDBACK_IMAGES} screenshots attached`
-                        : "Drag screenshots here, press Ctrl+V anywhere in this form, or browse"}
+                        ? t("Maximum {max} screenshots attached", { max: MAX_FEEDBACK_IMAGES })
+                        : t("Drag screenshots here, press Ctrl+V anywhere in this form, or browse")}
                     </span>
                   </span>
                   <button
@@ -1475,7 +1482,7 @@ export function TesterFeedbackView({
                     disabled={compressingImages || attachedImages.length >= MAX_FEEDBACK_IMAGES}
                     onClick={() => imageInputRef.current?.click()}
                   >
-                    Add Screenshot...
+                    {t("Add Screenshot...")}
                   </button>
                 </div>
 
@@ -1497,8 +1504,8 @@ export function TesterFeedbackView({
                         <button
                           type="button"
                           className="qa-shot-remove-btn"
-                          title="Remove screenshot"
-                          aria-label={`Remove ${img.fileName}`}
+                          title={t("Remove screenshot")}
+                          aria-label={t("Remove {name}", { name: img.fileName })}
                           onClick={() =>
                             setAttachedImages((prev) => prev.filter((x) => x.id !== img.id))
                           }
@@ -1529,10 +1536,9 @@ export function TesterFeedbackView({
                     onChange={(e) => setQuickAttachLatestLog(e.target.checked)}
                   />
                   <span>
-                    <strong>Attach latest run log</strong>
+                    <strong>{t("Attach latest run log")}</strong>
                     <span className="qa-check-sub">
-                      Automatically attaches your sanitized latest session log &amp; GPU specs (paths,
-                      usernames, and keys are scrubbed).
+                      {t("Automatically attaches your sanitized latest session log & GPU specs (paths, usernames, and keys are scrubbed).")}
                     </span>
                   </span>
                 </label>
@@ -1542,23 +1548,23 @@ export function TesterFeedbackView({
                 <div className="qa-attach-head">
                   <span className="qa-field-label" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                     <FileText size={13} />
-                    <span>Attached Run / Log</span>
+                    <span>{t("Attached Run / Log")}</span>
                   </span>
                   <span className="qa-attach-hint">
-                    Attaches that run&apos;s metadata + sanitized log slice
+                    {t("Attaches that run's metadata + sanitized log slice")}
                   </span>
                 </div>
                 <div className="qa-attach-controls">
                   <select
-                    aria-label="Attached run or log file"
+                    aria-label={t("Attached run or log file")}
                     className="select qa-control mono"
                     style={{ flex: 1, minWidth: 0 }}
                     value={selectedLogOption}
                     onChange={(e) => setSelectedLogOption(e.target.value)}
                   >
-                    <option value="none">No log attached</option>
+                    <option value="none">{t("No log attached")}</option>
                     <option value="latest">
-                      Latest run
+                      {t("Latest run")}
                       {lastPerfCandidate
                         ? ` (${lastPerfCandidate.minivi_version} · ${lastPerfCandidate.res}${
                             lastPerfCandidate.avg_fps != null
@@ -1566,14 +1572,14 @@ export function TesterFeedbackView({
                               : ""
                           } · ${lastPerfCandidate.exit_status})`
                         : hasRecentLog
-                        ? " (most recent session / saved log)"
-                        : " (no recent log yet)"}
+                        ? ` (${t("most recent session / saved log")})`
+                        : ` (${t("no recent log yet")})`}
                     </option>
                     {customLogPath && (
-                      <option value="custom">Custom file: {baseFileName(customLogPath)}</option>
+                      <option value="custom">{t("Custom file: {name}", { name: baseFileName(customLogPath) })}</option>
                     )}
                     {logChoices.length > 0 && (
-                      <optgroup label="Saved Runs & Play Logs (last 15)">
+                      <optgroup label={t("Saved Runs & Play Logs (last 15)")}>
                         {logChoices.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.label}
@@ -1586,18 +1592,18 @@ export function TesterFeedbackView({
                     type="button"
                     className="btn"
                     onClick={handleBrowseLogFile}
-                    title="Pick any .log or .txt file from disk"
+                    title={t("Pick any .log or .txt file from disk")}
                   >
                     <FolderOpen size={13} />
-                    <span>Browse .log file...</span>
+                    <span>{t("Browse .log file...")}</span>
                   </button>
                   <button
                     type="button"
                     className="icon-btn"
                     disabled={loadingLogChoices}
                     onClick={refreshLogChoices}
-                    title="Refresh saved runs & logs list"
-                    aria-label="Refresh saved runs and logs"
+                    title={t("Refresh saved runs & logs list")}
+                    aria-label={t("Refresh saved runs and logs")}
                   >
                     <RefreshCw size={13} className={loadingLogChoices ? "spin" : undefined} />
                   </button>
@@ -1605,8 +1611,10 @@ export function TesterFeedbackView({
                 <div className="tester-privacy-note">
                   <ShieldCheck size={12} />
                   <span>
-                    Hardware ({hardware.gpu.name} {vramGb} GB) is attached automatically. Local Windows
-                    paths, usernames, hostnames, emails, and invite keys are always scrubbed.
+                    {t("Hardware ({gpu} {vram} GB) is attached automatically. Local Windows paths, usernames, hostnames, emails, and invite keys are always scrubbed.", {
+                      gpu: hardware.gpu.name,
+                      vram: vramGb,
+                    })}
                   </span>
                 </div>
               </div>
@@ -1627,10 +1635,9 @@ export function TesterFeedbackView({
                   }}
                 />
                 <span>
-                  <strong>Show my name publicly on this report</strong>
+                  <strong>{t("Show my name publicly on this report")}</strong>
                   <span className="qa-check-sub">
-                    Off = shown publicly as &ldquo;Verified Tester&rdquo;; dev always sees your
-                    tester name ({testerName}).
+                    {t("Off = shown publicly as “Verified Tester”; dev always sees your tester name ({name}).", { name: testerName })}
                   </span>
                 </span>
               </label>
@@ -1647,7 +1654,7 @@ export function TesterFeedbackView({
                     }
                   }}
                 />
-                <span>Remember my choice for future reports</span>
+                <span>{t("Remember my choice for future reports")}</span>
               </label>
             </div>
 
@@ -1662,15 +1669,15 @@ export function TesterFeedbackView({
               <div className="tester-alert success" role="status">
                 <CheckCircle2 size={14} />
                 <span>
-                  Submitted report <strong className="mono">#{submitSuccess.id ?? "—"}</strong>
+                  {tn("Submitted report {id}", { id: <strong className="mono">#{submitSuccess.id ?? "—"}</strong> })}
                   {submitSuccess.report_log_id != null && (
                     <>
                       {" "}
-                      (linked log <strong className="mono">#{submitSuccess.report_log_id}</strong>
-                      {submitSuccess.log_trimmed ? ", smart-sliced" : ""})
+                      ({tn("linked log {id}", { id: <strong className="mono">#{submitSuccess.report_log_id}</strong> })}
+                      {submitSuccess.log_trimmed ? `, ${t("smart-sliced")}` : ""})
                     </>
                   )}
-                  {" — "}thank you!
+                  {" — "}{t("thank you!")}
                 </span>
               </div>
             )}
@@ -1678,21 +1685,21 @@ export function TesterFeedbackView({
             <div className="tester-form-actions">
               <span className="tester-validation-hint">
                 {!isQuickMode && titleTrimmed.length > 0 && titleTrimmed.length < 3
-                  ? "Title needs at least 3 characters."
+                  ? t("Title needs at least 3 characters.")
                   : isQuickMode && detailsTrimmed.length > 0 && detailsTrimmed.length < 4
-                  ? "Message needs at least 4 characters."
+                  ? t("Message needs at least 4 characters.")
                   : !isQuickMode && detailsTrimmed.length > 0 && detailsTrimmed.length < 10
-                  ? "Details need at least 10 characters."
-                  : `Public author: ${showName ? testerName : "Verified Tester (anonymous)"}`}
+                  ? t("Details need at least 10 characters.")
+                  : t("Public author: {author}", { author: showName ? testerName ?? "" : t("Verified Tester (anonymous)") })}
               </span>
               <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
                 <Send size={13} />
                 <span>
                   {submitting
-                    ? "Submitting..."
+                    ? t("Submitting...")
                     : isQuickMode
-                    ? "Send Quick Report"
-                    : "Submit Report"}
+                    ? t("Send Quick Report")
+                    : t("Submit Report")}
                 </span>
               </button>
             </div>
@@ -1703,34 +1710,34 @@ export function TesterFeedbackView({
       {/* Main Live QA Feed */}
       <section className="qa-feed-section">
         <div className="qa-feed-toolbar">
-          <div className="seg" role="tablist" aria-label="Filter QA reports">
+          <div className="seg" role="tablist" aria-label={t("Filter QA reports")}>
             <button
               type="button"
               className={filter === "all" ? "active" : ""}
               onClick={() => setFilter("all")}
             >
-              All ({statusCounts.all})
+              {t("All")} ({statusCounts.all})
             </button>
             <button
               type="button"
               className={filter === "open" ? "active" : ""}
               onClick={() => setFilter("open")}
             >
-              Open ({statusCounts.open})
+              {t("Open")} ({statusCounts.open})
             </button>
             <button
               type="button"
               className={filter === "triaged" ? "active" : ""}
               onClick={() => setFilter("triaged")}
             >
-              Triaged ({statusCounts.triaged})
+              {t("Triaged")} ({statusCounts.triaged})
             </button>
             <button
               type="button"
               className={filter === "fixed" ? "active" : ""}
               onClick={() => setFilter("fixed")}
             >
-              Fixed ({statusCounts.fixed})
+              {t("Fixed")} ({statusCounts.fixed})
             </button>
             {testerName && (
               <button
@@ -1738,7 +1745,7 @@ export function TesterFeedbackView({
                 className={filter === "mine" ? "active" : ""}
                 onClick={() => setFilter("mine")}
               >
-                My Reports
+                {t("My Reports")}
               </button>
             )}
           </div>
@@ -1756,7 +1763,7 @@ export function TesterFeedbackView({
             }}
           >
             <RefreshCw size={13} className={loadingFeed ? "spin" : undefined} />
-            <span>{loadingFeed ? "Refreshing..." : "Refresh"}</span>
+            <span>{loadingFeed ? t("Refreshing...") : t("Refresh")}</span>
           </button>
         </div>
 
@@ -1770,8 +1777,8 @@ export function TesterFeedbackView({
         {!loadingFeed && !feedError && visibleCards.length === 0 ? (
           <div className="qa-empty">
             {filter === "mine"
-              ? `You haven't submitted any reports yet under ${testerName}.`
-              : "No reports match this filter yet."}
+              ? t("You haven't submitted any reports yet under {name}.", { name: testerName ?? "" })
+              : t("No reports match this filter yet.")}
           </div>
         ) : (
           <div className="qa-feed-list">
@@ -1815,10 +1822,13 @@ export function TesterFeedbackView({
                       {card.minivi_version && <span>· {card.minivi_version}</span>}
                       {resRt && <span>· {resRt}</span>}
                       {card.avg_fps != null && <span>· {card.avg_fps.toFixed(1)} fps</span>}
-                      {card.report_log_id != null && <span>· log #{card.report_log_id}</span>}
+                      {card.report_log_id != null && <span>· {t("log #{id}", { id: card.report_log_id })}</span>}
                       {card.images.length > 0 && (
                         <span>
-                          · {card.images.length} image{card.images.length === 1 ? "" : "s"}
+                          ·{" "}
+                          {card.images.length === 1
+                            ? t("{count} image", { count: card.images.length })
+                            : t("{count} images", { count: card.images.length })}
                         </span>
                       )}
                       <span className="qa-card-time">{formatRelativeTime(card.received_at)}</span>
@@ -1826,13 +1836,13 @@ export function TesterFeedbackView({
                   </button>
 
                   {card.images.length > 0 && (
-                    <div className="qa-card-thumbs" aria-label="Attached screenshots">
+                    <div className="qa-card-thumbs" aria-label={t("Attached screenshots")}>
                       {card.images.map((img, idx) => (
                         <button
                           key={img.id ?? idx}
                           type="button"
                           className="qa-card-thumb-btn"
-                          title={`View screenshot (${img.width}×${img.height})`}
+                          title={t("View screenshot ({w}×{h})", { w: img.width, h: img.height })}
                           onClick={(e) => {
                             e.stopPropagation();
                             setLightbox({
@@ -1844,7 +1854,7 @@ export function TesterFeedbackView({
                         >
                           <img
                             src={img.url}
-                            alt={`Report #${card.id} screenshot ${idx + 1}`}
+                            alt={t("Report #{id} screenshot {n}", { id: card.id, n: idx + 1 })}
                             loading="lazy"
                           />
                         </button>
@@ -1856,7 +1866,7 @@ export function TesterFeedbackView({
                     <div className="qa-dev-note">
                       <div className="qa-dev-note-head">
                         <MessageSquare size={12} />
-                        <span>Dev Note</span>
+                        <span>{t("Dev Note")}</span>
                       </div>
                       <p>{card.admin_note}</p>
                     </div>
@@ -1866,14 +1876,14 @@ export function TesterFeedbackView({
                     <div className="qa-card-body">
                       {card.location && card.location.trim() !== "" && (
                         <div className="qa-card-location">
-                          <span className="qa-card-location-label">Scene / Area:</span>{" "}
+                          <span className="qa-card-location-label">{t("Scene / Area:")}</span>{" "}
                           <span>{card.location}</span>
                         </div>
                       )}
                       {card.details && card.details.trim() !== "" ? (
                         <p className="qa-card-details">{card.details}</p>
                       ) : (
-                        <p className="qa-card-details muted">No additional details recorded.</p>
+                        <p className="qa-card-details muted">{t("No additional details recorded.")}</p>
                       )}
                     </div>
                   )}
@@ -1908,8 +1918,8 @@ export function TesterFeedbackView({
               <button
                 type="button"
                 className="icon-btn"
-                title="Close (Esc)"
-                aria-label="Close screenshot preview"
+                title={t("Close (Esc)")}
+                aria-label={t("Close screenshot preview")}
                 onClick={() => setLightbox(null)}
               >
                 <X size={15} />
@@ -1920,7 +1930,7 @@ export function TesterFeedbackView({
                 <button
                   type="button"
                   className="qa-lightbox-nav prev"
-                  aria-label="Previous screenshot"
+                  aria-label={t("Previous screenshot")}
                   onClick={() =>
                     setLightbox((prev) =>
                       prev
@@ -1944,7 +1954,7 @@ export function TesterFeedbackView({
                 <button
                   type="button"
                   className="qa-lightbox-nav next"
-                  aria-label="Next screenshot"
+                  aria-label={t("Next screenshot")}
                   onClick={() =>
                     setLightbox((prev) =>
                       prev ? { ...prev, index: (prev.index + 1) % prev.images.length } : prev

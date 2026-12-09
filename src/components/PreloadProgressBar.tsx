@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import type { PreloadProgressPayload } from "../types/launcher";
+import { t } from "../i18n";
 
 interface PreloadProgressBarProps {
   progress: PreloadProgressPayload;
@@ -54,22 +55,22 @@ export function PreloadProgressBar({ progress, onStop, onSkip }: PreloadProgress
             color: "var(--accent)",
           }}
         >
-          Warming shaders for this MiniXS update — one-time per build so models &amp; terrain load
-          cleanly
+          {t("Warming shaders for this MiniXS update — one-time per build so models & terrain load cleanly")}
         </div>
       )}
       <div className="preload-banner-top">
         <div className="preload-banner-title">
           <span className="dot busy" />
           <span>
-            Step {progress.stage_index}/{progress.stage_total} · {progress.stage_label}
+            {t("Step {index}/{total}", { index: progress.stage_index, total: progress.stage_total })} ·{" "}
+            {progress.stage_label}
           </span>
         </div>
         <div className="preload-banner-stats mono">
           {isDeterminate && <strong>{Math.round(pctClamped)}%</strong>}
-          <span>Elapsed {formatDuration(liveElapsed)}</span>
+          <span>{t("Elapsed {time}", { time: formatDuration(liveElapsed) })}</span>
           {progress.eta_secs != null && (
-            <span>~{formatDuration(progress.eta_secs)} left</span>
+            <span>{t("~{time} left", { time: formatDuration(progress.eta_secs) })}</span>
           )}
           {progress.is_first_run_warmup && onSkip && (
             <button
@@ -77,9 +78,9 @@ export function PreloadProgressBar({ progress, onStop, onSkip }: PreloadProgress
               className="btn"
               style={{ height: 24, padding: "0 10px", fontSize: 11.5 }}
               onClick={onSkip}
-              title="Skip remaining shader warmup and launch immediately (not recommended — models or cutscenes may stutter/glitch until shaders compile)"
+              title={t("Skip remaining shader warmup and launch immediately (not recommended — models or cutscenes may stutter/glitch until shaders compile)")}
             >
-              Skip (not recommended)
+              {t("Skip (not recommended)")}
             </button>
           )}
           {onStop && (
@@ -89,7 +90,7 @@ export function PreloadProgressBar({ progress, onStop, onSkip }: PreloadProgress
               style={{ height: 24, padding: "0 8px", fontSize: 11.5 }}
               onClick={onStop}
             >
-              Stop
+              {t("Stop")}
             </button>
           )}
         </div>
@@ -106,8 +107,8 @@ export function PreloadProgressBar({ progress, onStop, onSkip }: PreloadProgress
         <span className="mono">{progress.detail}</span>
         <span>
           {progress.is_first_run_warmup
-            ? "Game launches automatically when finished — repeat launches on this build start instantly."
-            : "Safe to stop anytime — completed shaders stay cached."}
+            ? t("Game launches automatically when finished — repeat launches on this build start instantly.")
+            : t("Safe to stop anytime — completed shaders stay cached.")}
         </span>
       </div>
     </div>

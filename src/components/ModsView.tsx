@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import type { ModEntry, ModsState } from "../types/launcher";
+import { t, tn } from "../i18n";
 
 const PORTWATCH_MODS_CATALOG_URL = "https://portwatch-vi.xyz/mods/";
 
@@ -113,7 +114,7 @@ export function ModsView({
         <div>
           <h1 className="view-title" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
             <Puzzle size={17} strokeWidth={1.9} />
-            <span>Mods</span>
+            <span>{t("Mods")}</span>
             <span
               className="mono"
               style={{
@@ -129,14 +130,20 @@ export function ModsView({
             </span>
           </h1>
           <p className="view-sub">
-            Native <span className="mono">.dll</span> / <span className="mono">.asi</span> loader
-            and <span className="mono">victory_on_title_mapped</span> hooks (e.g., VISE / SHVI).{" "}
+            {tn("Native {dll} / {asi} loader and {hook} hooks (e.g., VISE / SHVI).", {
+              dll: <span className="mono">.dll</span>,
+              asi: <span className="mono">.asi</span>,
+              hook: <span className="mono">victory_on_title_mapped</span>,
+            })}{" "}
             {mods.length > 0 ? (
               <span>
-                <strong>{enabledCount}</strong> active · {disabledCount} disabled
+                {tn("{active} active · {disabled} disabled", {
+                  active: <strong>{enabledCount}</strong>,
+                  disabled: disabledCount,
+                })}
               </span>
             ) : (
-              <span>No mods installed yet.</span>
+              <span>{t("No mods installed yet.")}</span>
             )}
           </p>
         </div>
@@ -149,7 +156,7 @@ export function ModsView({
             onClick={handleAddClick}
           >
             <Plus size={14} />
-            <span>Add Mod (.dll / .asi)</span>
+            <span>{t("Add Mod (.dll / .asi)")}</span>
           </button>
           <button
             type="button"
@@ -158,17 +165,17 @@ export function ModsView({
             onClick={onOpenModsFolder}
           >
             <FolderOpen size={14} />
-            <span>Open Mods Folder</span>
+            <span>{t("Open Mods Folder")}</span>
           </button>
           <button
             type="button"
             className="btn"
             disabled={modsBusy}
             onClick={onRefreshMods}
-            title="Rescan mods folders"
+            title={t("Rescan mods folders")}
           >
             <RefreshCw size={14} />
-            <span>Rescan</span>
+            <span>{t("Rescan")}</span>
           </button>
           <button
             type="button"
@@ -177,7 +184,7 @@ export function ModsView({
             title={PORTWATCH_MODS_CATALOG_URL}
           >
             <ExternalLink size={14} />
-            <span>Browse Open-Source Mods</span>
+            <span>{t("Browse Open-Source Mods")}</span>
           </button>
         </div>
       </div>
@@ -187,7 +194,7 @@ export function ModsView({
         <div
           className="notice-strip"
           role="status"
-          aria-label="PortWatch Lab Mode mod isolation"
+          aria-label={t("PortWatch Lab Mode mod isolation")}
           style={{ marginBottom: 14, alignItems: "flex-start", gap: 10 }}
         >
           <FlaskConical
@@ -197,15 +204,21 @@ export function ModsView({
           />
           <div style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 12.5 }}>
             <strong style={{ color: "var(--text-primary)" }}>
-              PortWatch Lab Mode active &mdash; all mods &amp; winmm.dll proxies are temporarily
-              bypassed via <span className="mono">LARP_NO_MODS=1</span> and automatically restored
-              when you switch profiles.
+              {tn(
+                "PortWatch Lab Mode active — all mods & winmm.dll proxies are temporarily bypassed via {noMods} and automatically restored when you switch profiles.",
+                { noMods: <span className="mono">LARP_NO_MODS=1</span> }
+              )}
             </strong>
             <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
-              Your files in <span className="mono">mods\</span> are never modified or deleted when
-              running Lab presets.
+              {tn("Your files in {mods} are never modified or deleted when running Lab presets.", {
+                mods: <span className="mono">mods\</span>,
+              })}
               {hasActiveWinmm
-                ? ` Because Windows delay-loads winmm.dll beside ${exeLabel} even with LARP_NO_MODS=1, disable the proxy card below before launching a clean Lab run.`
+                ? " " +
+                  t(
+                    "Because Windows delay-loads winmm.dll beside {exe} even with LARP_NO_MODS=1, disable the proxy card below before launching a clean Lab run.",
+                    { exe: exeLabel }
+                  )
                 : ""}
             </span>
           </div>
@@ -217,7 +230,7 @@ export function ModsView({
         <div
           className="notice-strip warn"
           role="alertdialog"
-          aria-label="Confirm overwrite existing mod"
+          aria-label={t("Confirm overwrite existing mod")}
           style={{
             marginBottom: 14,
             justifyContent: "space-between",
@@ -230,10 +243,11 @@ export function ModsView({
             <AlertTriangle size={15} style={{ color: "var(--warn)", flexShrink: 0, marginTop: 1 }} />
             <span style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
               <strong style={{ color: "var(--text-primary)" }}>
-                <span className="mono">{pendingOverwrite.fileName}</span> already exists in your
-                mods folder.
+                {tn("{file} already exists in your mods folder.", {
+                  file: <span className="mono">{pendingOverwrite.fileName}</span>,
+                })}
               </strong>{" "}
-              Overwrite it with the newly selected file?
+              {t("Overwrite it with the newly selected file?")}
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
@@ -243,7 +257,7 @@ export function ModsView({
               disabled={modsBusy}
               onClick={() => setPendingOverwrite(null)}
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               type="button"
@@ -255,7 +269,7 @@ export function ModsView({
                 await onConfirmOverwriteMod(src);
               }}
             >
-              Overwrite Mod
+              {t("Overwrite Mod")}
             </button>
           </div>
         </div>
@@ -264,7 +278,7 @@ export function ModsView({
       {/* Dedicated winmm.dll Proxy Card (when detected active or disabled beside active exe) */}
       {(hasActiveWinmm || hasDisabledWinmm) && (
         <section className="section-block" style={{ marginBottom: 18 }}>
-          <h2 className="section-heading">winmm.dll Proxy ({exeLabel})</h2>
+          <h2 className="section-heading">{t("winmm.dll Proxy ({exe})", { exe: exeLabel })}</h2>
           <div className="flat-list">
             <div
               className="flat-row"
@@ -292,8 +306,8 @@ export function ModsView({
                   )}
                   <span>
                     {hasActiveWinmm
-                      ? `winmm.dll Proxy Active Beside ${exeLabel}`
-                      : `winmm.dll Proxy Disabled Beside ${exeLabel}`}
+                      ? t("winmm.dll Proxy Active Beside {exe}", { exe: exeLabel })
+                      : t("winmm.dll Proxy Disabled Beside {exe}", { exe: exeLabel })}
                   </span>
                   <span
                     className="mono"
@@ -305,13 +319,13 @@ export function ModsView({
                       color: hasActiveWinmm ? "var(--warn)" : "var(--ok)",
                     }}
                   >
-                    {hasActiveWinmm ? "ACTIVE" : "DISABLED"}
+                    {hasActiveWinmm ? t("ACTIVE") : t("DISABLED")}
                   </span>
                 </span>
                 <span className="flat-row-sub">
                   {hasActiveWinmm
-                    ? `Windows loads winmm.dll beside ${exeLabel} even when LARP_NO_MODS=1 is set. Disable it safely (renames to winmm.dll.disabled) before clean PortWatch Lab runs.`
-                    : `Safely renamed to winmm.dll.disabled beside ${exeLabel}. Clean for PortWatch Lab runs; toggle on to restore it anytime.`}
+                    ? t("Windows loads winmm.dll beside {exe} even when LARP_NO_MODS=1 is set. Disable it safely (renames to winmm.dll.disabled) before clean PortWatch Lab runs.", { exe: exeLabel })
+                    : t("Safely renamed to winmm.dll.disabled beside {exe}. Clean for PortWatch Lab runs; toggle on to restore it anytime.", { exe: exeLabel })}
                 </span>
                 <span className="flat-row-sub mono" style={{ marginTop: 3 }}>
                   {modsState?.winmm_proxy_path ?? modsState?.winmm_proxy_disabled_path}
@@ -322,8 +336,8 @@ export function ModsView({
                   className="switch"
                   title={
                     hasActiveWinmm
-                      ? "Disable winmm.dll (rename to winmm.dll.disabled)"
-                      : "Re-enable winmm.dll"
+                      ? t("Disable winmm.dll (rename to winmm.dll.disabled)")
+                      : t("Re-enable winmm.dll")
                   }
                 >
                   <input
@@ -370,8 +384,8 @@ export function ModsView({
               type="text"
               className="input"
               style={{ width: "100%", paddingLeft: 32, paddingRight: searchQuery ? 30 : 10 }}
-              placeholder="Search mods by name or filename..."
-              aria-label="Search installed mods"
+              placeholder={t("Search mods by name or filename...")}
+              aria-label={t("Search installed mods")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -380,8 +394,8 @@ export function ModsView({
                 type="button"
                 className="icon-btn"
                 onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                title="Clear search"
+                aria-label={t("Clear search")}
+                title={t("Clear search")}
                 style={{
                   position: "absolute",
                   right: 5,
@@ -395,27 +409,27 @@ export function ModsView({
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <div className="seg" role="tablist" aria-label="Filter mods by status">
+            <div className="seg" role="tablist" aria-label={t("Filter mods by status")}>
               <button
                 type="button"
                 className={filter === "all" ? "active" : ""}
                 onClick={() => setFilter("all")}
               >
-                All ({mods.length})
+                {t("All ({count})", { count: mods.length })}
               </button>
               <button
                 type="button"
                 className={filter === "active" ? "active" : ""}
                 onClick={() => setFilter("active")}
               >
-                Active ({enabledCount})
+                {t("Active ({count})", { count: enabledCount })}
               </button>
               <button
                 type="button"
                 className={filter === "disabled" ? "active" : ""}
                 onClick={() => setFilter("disabled")}
               >
-                Disabled ({disabledCount})
+                {t("Disabled ({count})", { count: disabledCount })}
               </button>
             </div>
 
@@ -425,7 +439,7 @@ export function ModsView({
               disabled={modsBusy || disabledCount === 0}
               onClick={() => onSetAllModsEnabled(true)}
             >
-              Enable All
+              {t("Enable All")}
             </button>
             <button
               type="button"
@@ -433,7 +447,7 @@ export function ModsView({
               disabled={modsBusy || enabledCount === 0}
               onClick={() => onSetAllModsEnabled(false)}
             >
-              Disable All
+              {t("Disable All")}
             </button>
           </div>
         </div>
@@ -442,11 +456,16 @@ export function ModsView({
         <div className="flat-list">
           {mods.length === 0 ? (
             <div className="flat-row" style={{ flexDirection: "column", alignItems: "flex-start", gap: 8, padding: "18px 16px" }}>
-              <span className="flat-row-title">No .dll or .asi mods found</span>
+              <span className="flat-row-title">{t("No .dll or .asi mods found")}</span>
               <span className="flat-row-sub">
-                Click <strong>Add Mod (.dll / .asi)</strong> to install a mod into{" "}
-                <span className="mono">%LOCALAPPDATA%\larp\mods</span>, drop files directly into{" "}
-                <strong>Open Mods Folder</strong>, or browse open-source community mods.
+                {tn(
+                  "Click {add} to install a mod into {dir}, drop files directly into {open}, or browse open-source community mods.",
+                  {
+                    add: <strong>{t("Add Mod (.dll / .asi)")}</strong>,
+                    dir: <span className="mono">%LOCALAPPDATA%\larp\mods</span>,
+                    open: <strong>{t("Open Mods Folder")}</strong>,
+                  }
+                )}
               </span>
               <div style={{ display: "flex", gap: 8, marginTop: 4, flexWrap: "wrap" }}>
                 <button
@@ -456,7 +475,7 @@ export function ModsView({
                   onClick={handleAddClick}
                 >
                   <Plus size={13} />
-                  <span>Add Mod (.dll / .asi)</span>
+                  <span>{t("Add Mod (.dll / .asi)")}</span>
                 </button>
                 <button
                   type="button"
@@ -464,13 +483,13 @@ export function ModsView({
                   onClick={() => onOpenExternalUrl(PORTWATCH_MODS_CATALOG_URL)}
                 >
                   <ExternalLink size={13} />
-                  <span>Browse Open-Source Mods</span>
+                  <span>{t("Browse Open-Source Mods")}</span>
                 </button>
               </div>
             </div>
           ) : filteredMods.length === 0 ? (
             <div className="flat-row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-              <span className="flat-row-sub">No mods match your current search or filter.</span>
+              <span className="flat-row-sub">{t("No mods match your current search or filter.")}</span>
               <button
                 type="button"
                 className="btn"
@@ -479,7 +498,7 @@ export function ModsView({
                   setFilter("all");
                 }}
               >
-                Clear Filter
+                {t("Clear Filter")}
               </button>
             </div>
           ) : (
@@ -527,7 +546,7 @@ export function ModsView({
                     </span>
                     {!mod.enabled && (
                       <span style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 500 }}>
-                        Disabled
+                        {t("Disabled")}
                       </span>
                     )}
                   </span>
@@ -541,8 +560,8 @@ export function ModsView({
                     className="switch"
                     title={
                       mod.enabled
-                        ? `Disable ${mod.display_name} (rename to ${mod.file_name}.disabled)`
-                        : `Enable ${mod.display_name}`
+                        ? t("Disable {name} (rename to {file}.disabled)", { name: mod.display_name, file: mod.file_name })
+                        : t("Enable {name}", { name: mod.display_name })
                     }
                   >
                     <input
@@ -560,8 +579,8 @@ export function ModsView({
                     className="icon-btn"
                     disabled={modsBusy}
                     onClick={() => setPendingRemove(mod)}
-                    title={`Remove ${mod.file_name}`}
-                    aria-label={`Remove ${mod.file_name}`}
+                    title={t("Remove {file}", { file: mod.file_name })}
+                    aria-label={t("Remove {file}", { file: mod.file_name })}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -585,12 +604,14 @@ export function ModsView({
           }}
         >
           <span>
-            Active mods folder:{" "}
+            {t("Active mods folder:")}{" "}
             <span className="mono">{modsState?.active_mods_dir ?? "%LOCALAPPDATA%\\larp\\mods"}</span>
           </span>
           <span>
-            Toggling renames <span className="mono">.dll &harr; .dll.disabled</span> /{" "}
-            <span className="mono">.asi &harr; .asi.disabled</span> safely.
+            {tn("Toggling renames {dll} / {asi} safely.", {
+              dll: <span className="mono">.dll &harr; .dll.disabled</span>,
+              asi: <span className="mono">.asi &harr; .asi.disabled</span>,
+            })}
           </span>
         </div>
       </section>
@@ -601,7 +622,7 @@ export function ModsView({
           className="modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="Confirm remove mod file"
+          aria-label={t("Confirm remove mod file")}
           onClick={() => {
             if (!modsBusy) setPendingRemove(null);
           }}
@@ -612,21 +633,25 @@ export function ModsView({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-              <h2 style={{ margin: 0, fontSize: 16 }}>Remove Mod File?</h2>
+              <h2 style={{ margin: 0, fontSize: 16 }}>{t("Remove Mod File?")}</h2>
               <button
                 type="button"
                 className="icon-btn"
                 disabled={modsBusy}
                 onClick={() => setPendingRemove(null)}
-                aria-label="Close"
+                aria-label={t("Close")}
               >
                 <X size={15} />
               </button>
             </div>
             <p style={{ margin: "0 0 10px", fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-              Permanently delete <strong className="mono">{pendingRemove.file_name}</strong> from{" "}
-              <span className="mono">{sourceFolderBadge(pendingRemove.source)}</span>? To keep the
-              file on disk without loading it, use the toggle switch instead.
+              {tn(
+                "Permanently delete {file} from {folder}? To keep the file on disk without loading it, use the toggle switch instead.",
+                {
+                  file: <strong className="mono">{pendingRemove.file_name}</strong>,
+                  folder: <span className="mono">{sourceFolderBadge(pendingRemove.source)}</span>,
+                }
+              )}
             </p>
             <div
               className="mono"
@@ -649,7 +674,7 @@ export function ModsView({
                 disabled={modsBusy}
                 onClick={() => setPendingRemove(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"
@@ -666,7 +691,7 @@ export function ModsView({
                   await onRemoveMod(target.path);
                 }}
               >
-                Remove File
+                {t("Remove File")}
               </button>
             </div>
           </div>
