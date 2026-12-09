@@ -1,5 +1,7 @@
 # MiniXS Launcher
 
+**English** · [Português (Brasil)](README.pt-BR.md)
+
 A lightweight, beginner-friendly Windows desktop launcher for [`Androtim/MiniXS`](https://github.com/Androtim/MiniXS) built with **Tauri v2**, **Rust**, and **React/TypeScript**.
 
 Everyday players and testers can install verified `v*` GitHub Releases (`MiniXS.exe` on v2.0.0+ with full backward compatibility for legacy `MiniVI.exe` builds), launch with smart hardware-detected defaults, run one-click SDK & shader warmup helpers, benchmark on **PortWatch Lab**, and export clean privacy-sanitized bug reports in one click.
@@ -24,6 +26,9 @@ Everyday players and testers can install verified `v*` GitHub Releases (`MiniXS.
 - **Run Analytics, Logs & Privacy-First Diagnostics**
   - Interactive FPS, frame-time, VRAM, and RAM charts with side-by-side Run Compare across `minixs-play-*.log`, `minivi-play-*.log`, and `victory-play-*.log`.
   - Full-viewport line-numbered console with plain-English crash/error diagnostics, automatic privacy & title-neutrality sanitization (`<USER>`, `<PC>`, `<TITLE_DIR>`), `.zip` report bundling, pre-filled GitHub issue links, optional QA & Feedback hub (`https://api.minixs.dev`), and strictly opt-in zero-PII presence/telemetry.
+- **Interface Languages**
+  - English and Português (Brasil). Switch anytime under **Settings → Display & Input → Language**; the choice is saved, and first launch follows your Windows language.
+  - Translations live in `src/i18n/locales/` (English strings are the keys, so untranslated text falls back to English). To add a language, copy `src/i18n/locales/pt-BR/`, translate the values, and register it in `src/i18n/index.ts`.
 
 ## Building From Source
 

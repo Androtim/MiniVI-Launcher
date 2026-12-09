@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ExternalLink, Sparkles, X } from "lucide-react";
+import { t } from "../i18n";
 
 import type {
   InstalledBuild,
@@ -56,7 +57,10 @@ export function WhatsNewModal({
       : FALLBACK_LAUNCHER_HIGHLIGHTS;
 
   const launcherTagLabel = latestLauncherRelease?.update_available
-    ? `v${latestLauncherRelease.latest_version} available (you're on v${launcherVersion})`
+    ? t("v{latest} available (you're on v{current})", {
+        latest: latestLauncherRelease.latest_version,
+        current: launcherVersion,
+      })
     : `v${launcherVersion}`;
   const launcherReleaseUrl =
     latestLauncherRelease?.release_url ||
@@ -83,21 +87,21 @@ export function WhatsNewModal({
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <Sparkles size={17} strokeWidth={1.75} style={{ color: "var(--accent)" }} />
             <h2 id="whats-new-title" className="modal-title" style={{ margin: 0 }}>
-              What&apos;s New
+              {t("What's New")}
             </h2>
           </div>
           <button
             type="button"
             className="icon-btn"
             onClick={onClose}
-            title="Close"
-            aria-label="Close What's New"
+            title={t("Close")}
+            aria-label={t("Close What's New")}
           >
             <X size={16} strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="whats-new-tabs" role="tablist" aria-label="Release notes category">
+        <div className="whats-new-tabs" role="tablist" aria-label={t("Release notes category")}>
           <button
             type="button"
             role="tab"
@@ -105,7 +109,7 @@ export function WhatsNewModal({
             className={`whats-new-tab ${tab === "launcher" ? "active" : ""}`}
             onClick={() => setTab("launcher")}
           >
-            <span>Launcher</span>
+            <span>{t("Launcher")}</span>
             {hasUnreadLauncher && <span className="whats-new-tab-dot" aria-hidden="true" />}
           </button>
           <button
@@ -115,7 +119,7 @@ export function WhatsNewModal({
             className={`whats-new-tab ${tab === "minivi" ? "active" : ""}`}
             onClick={() => setTab("minivi")}
           >
-            <span>Latest MiniXS Build</span>
+            <span>{t("Latest MiniXS Build")}</span>
             {hasUnreadMiniVi && <span className="whats-new-tab-dot" aria-hidden="true" />}
           </button>
         </div>
@@ -129,7 +133,7 @@ export function WhatsNewModal({
                 className="whats-new-ext-link"
                 onClick={() => onOpenExternalUrl(launcherReleaseUrl)}
               >
-                <span>Full release on GitHub</span>
+                <span>{t("Full release on GitHub")}</span>
                 <ExternalLink size={12} strokeWidth={1.75} />
               </button>
             </div>
@@ -144,7 +148,7 @@ export function WhatsNewModal({
           <div className="whats-new-body">
             <div className="whats-new-meta-row">
               <span className="whats-new-ver mono">
-                {miniViTag ? `MiniXS ${miniViTag}` : "Latest MiniXS Build"}
+                {miniViTag ? `MiniXS ${miniViTag}` : t("Latest MiniXS Build")}
                 {miniViDate ? ` · ${miniViDate}` : ""}
               </span>
               <button
@@ -152,7 +156,7 @@ export function WhatsNewModal({
                 className="whats-new-ext-link"
                 onClick={() => onOpenExternalUrl(miniViUrl)}
               >
-                <span>Full release on GitHub</span>
+                <span>{t("Full release on GitHub")}</span>
                 <ExternalLink size={12} strokeWidth={1.75} />
               </button>
             </div>
@@ -165,8 +169,7 @@ export function WhatsNewModal({
               </ul>
             ) : (
               <p className="whats-new-empty">
-                No plain-language highlights were included for this MiniXS build yet. You can view
-                the full changelog on GitHub.
+                {t("No plain-language highlights were included for this MiniXS build yet. You can view the full changelog on GitHub.")}
               </p>
             )}
           </div>
@@ -174,7 +177,7 @@ export function WhatsNewModal({
 
         <div className="modal-actions-row">
           <button type="button" className="btn btn-primary" onClick={onClose}>
-            Got it
+            {t("Got it")}
           </button>
         </div>
       </div>

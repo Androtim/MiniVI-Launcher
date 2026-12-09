@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { TesterFeedbackImageInput } from "../types/launcher";
 
 export const MAX_FEEDBACK_IMAGES = 3;
@@ -30,7 +31,7 @@ function loadImageFromBlob(blob: Blob): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Could not decode image file."));
+      reject(new Error(t("Could not decode image file.")));
     };
     img.src = url;
   });
@@ -70,7 +71,7 @@ export async function compressFeedbackScreenshot(
   const srcW = img.naturalWidth || img.width;
   const srcH = img.naturalHeight || img.height;
   if (!srcW || !srcH) {
-    throw new Error(`Could not read dimensions of "${fileName}".`);
+    throw new Error(t("Could not read dimensions of \"{file}\".", { file: fileName }));
   }
 
   const maxWidths = [MAX_FEEDBACK_IMAGE_WIDTH, 1024, 800, 640];
@@ -80,7 +81,7 @@ export async function compressFeedbackScreenshot(
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    throw new Error("Browser canvas is unavailable for image compression.");
+    throw new Error(t("Browser canvas is unavailable for image compression."));
   }
 
   let smallest: {
@@ -126,7 +127,10 @@ export async function compressFeedbackScreenshot(
 
   const bestKb = smallest ? Math.ceil(smallest.bytes / 1024) : 0;
   throw new Error(
-    `Could not compress "${fileName}" under 250 KB (smallest was ${bestKb} KB). Try cropping the screenshot.`
+    t("Could not compress \"{file}\" under 250 KB (smallest was {kb} KB). Try cropping the screenshot.", {
+      file: fileName,
+      kb: bestKb,
+    })
   );
 }
 

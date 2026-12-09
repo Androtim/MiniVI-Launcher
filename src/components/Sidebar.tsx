@@ -15,6 +15,7 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
+import { t } from "../i18n";
 
 const FLUXER_COMMUNITY_URL = "https://fluxer.gg/uEV5HznW";
 import type {
@@ -92,56 +93,56 @@ export function Sidebar({
   }[] = [
     {
       id: "play",
-      label: "Play",
+      label: t("Play"),
       icon: Play,
       hasUpdateDot: Boolean(miniViUpdateTag),
       title: miniViUpdateTag
-        ? `New MiniXS build available: ${miniViUpdateTag}`
+        ? t("New MiniXS build available: {tag}", { tag: miniViUpdateTag })
         : undefined,
     },
     {
       id: "setup",
-      label: "Setup",
+      label: t("Setup"),
       icon: Wrench,
       count: missingCount > 0 ? String(missingCount) : undefined,
       isErr: !preflight.ready_to_play,
     },
-    { id: "settings", label: "Settings", icon: SlidersHorizontal },
+    { id: "settings", label: t("Settings"), icon: SlidersHorizontal },
     {
       id: "mods",
-      label: "Mods",
+      label: t("Mods"),
       icon: Puzzle,
       count: enabledModsCount > 0 ? String(enabledModsCount) : undefined,
       isErr: false,
-      title: "Manage MiniXS v2.1.0+ native .dll / .asi mods",
+      title: t("Manage MiniXS v2.1.0+ native .dll / .asi mods"),
     },
     {
       id: "saves",
-      label: "Saves",
+      label: t("Saves"),
       icon: Save,
       count: saveBackupsCount > 0 ? String(saveBackupsCount) : undefined,
       isErr: false,
-      title: "Open saves folder, switch save profiles, and manage local backups",
+      title: t("Open saves folder, switch save profiles, and manage local backups"),
     },
     {
       id: "lab",
-      label: "Lab Runs",
+      label: t("Lab Runs"),
       icon: FlaskConical,
       count: labRunsCount > 0 ? String(labRunsCount) : undefined,
       isErr: false,
     },
     {
       id: "logs",
-      label: "Console & Logs",
+      label: t("Console & Logs"),
       icon: FileText,
       count: hasRunError ? "!" : undefined,
       isErr: true,
     },
     {
       id: "tester",
-      label: "QA & Feedback",
+      label: t("QA & Feedback"),
       icon: MessageSquarePlus,
-      title: "Live QA issue tracker & selected-tester feedback",
+      title: t("Live QA issue tracker & selected-tester feedback"),
     },
   ];
 
@@ -172,15 +173,15 @@ export function Sidebar({
             {launcherUpdate?.update_available && (
               <span
                 className="rail-dot-accent"
-                title={`MiniXS Launcher v${launcherUpdate.latest_version} available`}
-                aria-label="Launcher update available"
+                title={t("MiniXS Launcher v{version} available", { version: launcherUpdate.latest_version })}
+                aria-label={t("Launcher update available")}
               />
             )}
             <button
               type="button"
               onClick={onCheckSelfUpdate}
               disabled={checkingUpdate || launcherUpdateProgress != null}
-              title="Check for MiniXS Launcher updates"
+              title={t("Check for MiniXS Launcher updates")}
               style={{
                 border: "none",
                 background: "transparent",
@@ -197,7 +198,7 @@ export function Sidebar({
         </div>
       </div>
 
-      <nav className="rail-nav" aria-label="Main navigation">
+      <nav className="rail-nav" aria-label={t("Main navigation")}>
         {items.map((item) => {
           const Icon = item.icon;
           return (
@@ -215,7 +216,7 @@ export function Sidebar({
               {item.hasUpdateDot && (
                 <span
                   className="rail-dot-accent"
-                  aria-label="New MiniXS build available"
+                  aria-label={t("New MiniXS build available")}
                 />
               )}
               {item.count && (
@@ -247,8 +248,8 @@ export function Sidebar({
             onClick={onInstallSelfUpdate}
             title={
               launcherUpdate.can_auto_update && isSessionActive
-                ? "Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured)."
-                : `Download, verify SHA-256, and restart into v${launcherUpdate.latest_version}`
+                ? t("Close the running game before updating the launcher (otherwise active session logs/telemetry won't be captured).")
+                : t("Download, verify SHA-256, and restart into v{version}", { version: launcherUpdate.latest_version })
             }
           >
             <Download size={13} />
@@ -256,17 +257,17 @@ export function Sidebar({
               {launcherUpdateProgress
                 ? `${Math.round(launcherUpdateProgress.percent)}% · ${
                     launcherUpdateProgress.stage === "verifying"
-                      ? "Verifying"
+                      ? t("Verifying")
                       : launcherUpdateProgress.stage === "installing"
-                      ? "Restarting"
-                      : "Updating"
+                      ? t("Restarting")
+                      : t("Updating")
                   }`
-                : `Update v${launcherUpdate.latest_version}`}
+                : t("Update v{version}", { version: launcherUpdate.latest_version })}
             </span>
           </button>
           {launcherUpdate.can_auto_update && isSessionActive && (
             <div className="rail-update-running-note">
-              Close the running game before updating the launcher.
+              {t("Close the running game before updating the launcher.")}
             </div>
           )}
         </div>
@@ -277,11 +278,11 @@ export function Sidebar({
           type="button"
           className="rail-community-btn"
           onClick={() => onOpenExternalUrl(FLUXER_COMMUNITY_URL)}
-          title="Join the official MiniXS Fluxer community (https://fluxer.gg/uEV5HznW)"
+          title={t("Join the official MiniXS Fluxer community (https://fluxer.gg/uEV5HznW)")}
         >
           <span className="rail-community-left">
             <Users size={13} strokeWidth={1.85} />
-            <span>Community (Fluxer)</span>
+            <span>{t("Community (Fluxer)")}</span>
           </span>
           <ExternalLink size={11} strokeWidth={1.85} className="rail-community-ext" />
         </button>
@@ -294,8 +295,8 @@ export function Sidebar({
           disabled={refreshingOnline}
           title={
             onlineCount !== null
-              ? "Users currently online in MiniXS Launcher (active in last 5 min) — click to refresh"
-              : "Online count unavailable — click to retry"
+              ? t("Users currently online in MiniXS Launcher (active in last 5 min) — click to refresh")
+              : t("Online count unavailable — click to retry")
           }
         >
           <span
@@ -305,10 +306,10 @@ export function Sidebar({
           />
           <span>
             {refreshingOnline
-              ? "Refreshing..."
+              ? t("Refreshing...")
               : onlineCount !== null
-              ? `${onlineCount} online`
-              : "Offline"}
+              ? t("{count} online", { count: onlineCount })
+              : t("Offline")}
           </span>
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
@@ -316,8 +317,8 @@ export function Sidebar({
             type="button"
             className="icon-btn"
             onClick={onOpenFaq}
-            title="FAQ & Common Fixes"
-            aria-label="Open FAQ and Common Fixes"
+            title={t("FAQ & Common Fixes")}
+            aria-label={t("Open FAQ and Common Fixes")}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -335,7 +336,7 @@ export function Sidebar({
             type="button"
             className="icon-btn"
             onClick={onToggleTheme}
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")}
           >
             {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
           </button>

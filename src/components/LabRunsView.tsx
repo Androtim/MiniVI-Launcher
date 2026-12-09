@@ -13,6 +13,7 @@ import {
   Send,
   Trash2,
 } from "lucide-react";
+import { intlLocale, t, tn } from "../i18n";
 
 import type { LabRunRecord, PresentMonStatus } from "../types/launcher";
 
@@ -26,11 +27,14 @@ function getPresentMonCaptureState(run: LabRunRecord) {
   const isReady = Boolean(run.attachments.presentmon_ready && frames >= PORTWATCH_MIN_FRAMES);
   const warningBadgeText =
     !hasFile || frames < PORTWATCH_MIN_FRAMES
-      ? `Only ${frames} frames captured — PortWatch requires ≥ 300 frames / 1+ min`
-      : `Only ${durationSecs.toFixed(1)}s captured (${frames} frames) — PortWatch requires ≥ 300 frames / 1+ min`;
+      ? t("Only {frames} frames captured — PortWatch requires ≥ 300 frames / 1+ min", { frames })
+      : t("Only {secs}s captured ({frames} frames) — PortWatch requires ≥ 300 frames / 1+ min", {
+          secs: durationSecs.toFixed(1),
+          frames,
+        });
   const listBadgeText =
     !hasFile || frames < PORTWATCH_MIN_FRAMES
-      ? `Only ${frames} frames (< 300)`
+      ? t("Only {frames} frames (< 300)", { frames })
       : `${durationSecs.toFixed(0)}s (< 60s)`;
   return { frames, durationSecs, hasFile, isReady, warningBadgeText, listBadgeText };
 }
@@ -55,8 +59,8 @@ interface LabRunsViewProps {
 }
 
 function formatEpoch(secs: number): string {
-  if (!secs) return "Unknown";
-  return new Date(secs * 1000).toLocaleString(undefined, {
+  if (!secs) return t("Unknown");
+  return new Date(secs * 1000).toLocaleString(intlLocale(), {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -95,10 +99,10 @@ function computePortWatchFields(run: LabRunRecord) {
       : "none";
   const upscalerLabel =
     upscalerSlug === "dlss"
-      ? "DLSS, on Quality"
+      ? t("DLSS, on Quality")
       : upscalerSlug === "fsr"
-      ? "FSR, on Quality"
-      : `${run.settings_summary.upscaler} (fails rule — must be Quality)`;
+      ? t("FSR, on Quality")
+      : t("{upscaler} (fails rule — must be Quality)", { upscaler: run.settings_summary.upscaler });
 
   const frameGenOk = run.settings.frame_gen === "off" && !run.settings.frame_gen_ready;
   const rtOn =
@@ -261,8 +265,8 @@ export function LabRunsView({
               className="icon-btn lab-copy-btn"
               disabled={!canCopy}
               onClick={() => copyRaw(key, rawToCopy ?? null)}
-              title={canCopy ? `Copy "${rawToCopy}"` : "No value to copy"}
-              aria-label={`Copy ${label}`}
+              title={canCopy ? t("Copy \"{value}\"", { value: rawToCopy ?? "" }) : t("No value to copy")}
+              aria-label={t("Copy {label}", { label })}
             >
               {isCopied ? (
                 <Check size={13} strokeWidth={1.75} style={{ color: "var(--ok)" }} />
@@ -282,17 +286,17 @@ export function LabRunsView({
       <aside className="lab-list-pane">
         <div className="lab-list-head">
           <div>
-            <h1 className="pane-title">Lab Runs</h1>
+            <h1 className="pane-title">{t("Lab Runs")}</h1>
             <span className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
-              {runs.length} recorded
+              {t("{count} recorded", { count: runs.length })}
             </span>
           </div>
           <button
             type="button"
             className="icon-btn"
             onClick={onRefreshRuns}
-            title="Refresh Lab Runs"
-            aria-label="Refresh Lab Runs"
+            title={t("Refresh Lab Runs")}
+            aria-label={t("Refresh Lab Runs")}
           >
             <RefreshCw size={14} strokeWidth={1.5} />
           </button>
@@ -301,9 +305,10 @@ export function LabRunsView({
         <div className="lab-list-scroll">
           {runs.length === 0 ? (
             <div style={{ padding: "18px 14px", fontSize: 12.5, color: "var(--text-secondary)" }}>
-              No PortWatch Lab runs recorded yet. Select the{" "}
-              <strong>PortWatch Lab Report</strong> (or <strong>RT On</strong>) profile on Play and
-              launch to automatically log PortWatch-ready values here.
+              {tn("No PortWatch Lab runs recorded yet. Select the {report} (or {rt}) profile on Play and launch to automatically log PortWatch-ready values here.", {
+                report: <strong>PortWatch Lab Report</strong>,
+                rt: <strong>RT On</strong>,
+              })}
             </div>
           ) : (
             runs.map((run) => {
@@ -335,8 +340,8 @@ export function LabRunsView({
                         : run.settings_summary.ray_tracing === "SW-RT"
                         ? "SW-RT"
                         : isRt
-                        ? "RT On"
-                        : "RT Off"}
+                        ? t("RT On")
+                        : t("RT Off")}
                     </span>
                   </div>
                   <div className="lab-run-meta mono">
@@ -345,13 +350,17 @@ export function LabRunsView({
                       {run.performance.avg_fps != null
                         ? `${run.performance.avg_fps.toFixed(1)} fps`
                         : run.ended_at == null
-                        ? "Running"
-                        : "No FPS"}
+                        ? t("Running")
+                        : t("No FPS")}
                     </span>
                   </div>
                   <div className="lab-run-badges">
                     {crashTotal > 0 && (
-                      <span className="lab-badge err mono">{crashTotal} crash</span>
+                      <span className="lab-badge err mono">
+                        {crashTotal === 1
+                          ? t("{count} crash", { count: crashTotal })
+                          : t("{count} crashes", { count: crashTotal })}
+                      </span>
                     )}
                     {(() => {
                       const pm = getPresentMonCaptureState(run);
@@ -384,14 +393,14 @@ export function LabRunsView({
                       <button
                         type="button"
                         className="lab-view-charts-pill"
-                        title="Open interactive FPS, VRAM, RAM, and timing charts for this run"
+                        title={t("Open interactive FPS, VRAM, RAM, and timing charts for this run")}
                         onClick={(e) => {
                           e.stopPropagation();
                           onViewRunCharts(run.log_path!);
                         }}
                       >
                         <BarChart3 size={11} strokeWidth={1.75} />
-                        <span>View Charts</span>
+                        <span>{t("View Charts")}</span>
                       </button>
                     )}
                   </div>
@@ -418,11 +427,12 @@ export function LabRunsView({
                 />
                 <span style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.45 }}>
                   <strong style={{ color: "var(--text-primary)" }}>
-                    Silent PresentMon capture isn&apos;t enabled yet.
+                    {t("Silent PresentMon capture isn't enabled yet.")}
                   </strong>{" "}
-                  Add your Windows user to <span className="mono">Performance Log Users</span> once
-                  so Lab Runs auto-capture &ge; 300-frame CSVs without ever running as Admin (or
-                  press <span className="mono">F9</span> once loaded in-world).
+                  {tn("Add your Windows user to {group} once so Lab Runs auto-capture ≥ 300-frame CSVs without ever running as Admin (or press {f9} once loaded in-world).", {
+                    group: <span className="mono">Performance Log Users</span>,
+                    f9: <span className="mono">F9</span>,
+                  })}
                 </span>
               </div>
               <button
@@ -431,14 +441,14 @@ export function LabRunsView({
                 style={{ height: 27, padding: "0 11px", fontSize: 11.5, flexShrink: 0 }}
                 onClick={onGrantPresentMonEtw}
               >
-                Enable Silent PresentMon Capture (one-time)
+                {t("Enable Silent PresentMon Capture (one-time)")}
               </button>
             </div>
           </div>
         )}
         {!selected || !pw || !selectedPm ? (
           <div className="lab-empty-detail">
-            <h2 style={{ margin: 0, fontSize: 16 }}>PortWatch Lab Report Sheet</h2>
+            <h2 style={{ margin: 0, fontSize: 16 }}>{t("PortWatch Lab Report Sheet")}</h2>
             <p
               style={{
                 margin: "6px 0 0",
@@ -447,10 +457,9 @@ export function LabRunsView({
                 fontSize: 13,
               }}
             >
-              Every launch using a PortWatch Lab preset records fields aligned 1:1 with{" "}
-              <span className="mono">portwatch-vi.xyz/lab/#report</span> — including PresentMon
-              (.csv) or CapFrameX (.json) captures, 1% Low FPS, VRAM &amp; RAM in GB, and 4K
-              evidence verification.
+              {tn("Every launch using a PortWatch Lab preset records fields aligned 1:1 with {url} — including PresentMon (.csv) or CapFrameX (.json) captures, 1% Low FPS, VRAM & RAM in GB, and 4K evidence verification.", {
+                url: <span className="mono">portwatch-vi.xyz/lab/#report</span>,
+              })}
             </p>
           </div>
         ) : (
@@ -460,18 +469,18 @@ export function LabRunsView({
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <h2 className="view-title mono">{pw.version}</h2>
                   <span className={`lab-badge ${pw.rtOn ? "warn" : ""}`}>
-                    {pw.rtOn ? "RT On (Series X)" : "RT Off"}
+                    {pw.rtOn ? t("RT On (Series X)") : t("RT Off")}
                   </span>
                   <span className={`lab-badge ${pw.allRulesOk ? "ok" : "err"}`}>
                     {pw.allRulesOk ? (
                       <>
                         <Check size={12} strokeWidth={1.75} />
-                        <span>1440p-&gt;4K Rule OK</span>
+                        <span>{t("1440p->4K Rule OK")}</span>
                       </>
                     ) : (
                       <>
                         <AlertTriangle size={12} strokeWidth={1.75} />
-                        <span>Rule Check Failed</span>
+                        <span>{t("Rule Check Failed")}</span>
                       </>
                     )}
                   </span>
@@ -480,8 +489,8 @@ export function LabRunsView({
                       <Check size={12} strokeWidth={1.75} />
                       <span>
                         {selected.presentmon_csv_path?.toLowerCase().endsWith(".json")
-                          ? "CapFrameX Ready (4x)"
-                          : "PresentMon Ready (4x)"}
+                          ? t("CapFrameX Ready (4x)")
+                          : t("PresentMon Ready (4x)")}
                       </span>
                     </span>
                   ) : (
@@ -498,7 +507,7 @@ export function LabRunsView({
                   )}
                 </div>
                 <p className="view-sub mono">
-                  Started {formatEpoch(selected.started_at)} ·{" "}
+                  {t("Started {date}", { date: formatEpoch(selected.started_at) })} ·{" "}
                   {pw.minutes != null ? `${pw.minutes} min` : "N/A"} · Launcher v
                   {selected.launcher_version}
                 </p>
@@ -509,20 +518,20 @@ export function LabRunsView({
                   type="button"
                   className="btn btn-primary"
                   onClick={() => onOpenExternalUrl(PORTWATCH_REPORT_URL)}
-                  title="Open portwatch-vi.xyz/lab/#report in your browser"
+                  title={t("Open portwatch-vi.xyz/lab/#report in your browser")}
                 >
                   <ExternalLink size={14} strokeWidth={1.75} />
-                  <span>Open PortWatch Lab</span>
+                  <span>{t("Open PortWatch Lab")}</span>
                 </button>
                 {onViewRunCharts && selected.log_path && (
                   <button
                     type="button"
                     className="btn"
                     onClick={() => onViewRunCharts(selected.log_path!)}
-                    title="Open interactive Run Analytics & Time-Series Charts in the Logs tab"
+                    title={t("Open interactive Run Analytics & Time-Series Charts in the Logs tab")}
                   >
                     <BarChart3 size={14} strokeWidth={1.75} />
-                    <span>View Charts</span>
+                    <span>{t("View Charts")}</span>
                   </button>
                 )}
                 <button
@@ -539,7 +548,7 @@ export function LabRunsView({
                   ) : (
                     <Copy size={14} strokeWidth={1.5} />
                   )}
-                  <span>{copiedReport ? "Copied Report" : "Copy Report"}</span>
+                  <span>{copiedReport ? t("Copied Report") : t("Copy Report")}</span>
                 </button>
                 {(() => {
                   const rawKey = selected.log_path?.trim()
@@ -555,19 +564,19 @@ export function LabRunsView({
                       onClick={() => onSharePerfLog(selected)}
                       title={
                         isSent
-                          ? "This run's anonymized log has already been shared"
-                          : "Send a redacted diagnostic log slice (max 190 KB, no usernames or paths) from this run to help improve MiniXS"
+                          ? t("This run's anonymized log has already been shared")
+                          : t("Send a redacted diagnostic log slice (max 190 KB, no usernames or paths) from this run to help improve MiniXS")
                       }
                     >
                       {isSent ? (
                         <>
                           <Check size={13} strokeWidth={1.75} style={{ color: "var(--ok)" }} />
-                          <span>Sent ✓</span>
+                          <span>{t("Sent ✓")}</span>
                         </>
                       ) : (
                         <>
                           <Send size={13} strokeWidth={1.75} />
-                          <span>{sharingPerfLog ? "Sharing..." : "Share Anonymized Log"}</span>
+                          <span>{sharingPerfLog ? t("Sharing...") : t("Share Anonymized Log")}</span>
                         </>
                       )}
                     </button>
@@ -577,8 +586,8 @@ export function LabRunsView({
                   type="button"
                   className="icon-btn"
                   onClick={() => onRefreshRun(selected.id)}
-                  title="Rescan log, PresentMon (.csv) / CapFrameX (.json) capture, and session screenshots"
-                  aria-label="Rescan run"
+                  title={t("Rescan log, PresentMon (.csv) / CapFrameX (.json) capture, and session screenshots")}
+                  aria-label={t("Rescan run")}
                 >
                   <RefreshCw size={14} strokeWidth={1.5} />
                 </button>
@@ -586,8 +595,8 @@ export function LabRunsView({
                   type="button"
                   className="icon-btn"
                   onClick={() => onDeleteRun(selected.id)}
-                  title="Delete Lab run entry"
-                  aria-label="Delete Lab run"
+                  title={t("Delete Lab run entry")}
+                  aria-label={t("Delete Lab run")}
                 >
                   <Trash2 size={14} strokeWidth={1.5} />
                 </button>
@@ -605,7 +614,7 @@ export function LabRunsView({
                   style={{ height: 24, padding: "0 9px", fontSize: 11.5, flexShrink: 0 }}
                   onClick={() => onAttachPresentmon(selected.id)}
                 >
-                  Attach CSV / JSON
+                  {t("Attach CSV / JSON")}
                 </button>
               </div>
             )}
@@ -613,20 +622,20 @@ export function LabRunsView({
             <div className="lab-grid">
               {/* 1. Build & Version */}
               <section className="section-block">
-                <h3 className="section-heading">1 · What You Tested</h3>
+                <h3 className="section-heading">{t("1 · What You Tested")}</h3>
                 <div className="flat-list">
-                  {renderField("build", "Build", "MiniXS", { copyValue: "MiniXS" })}
-                  {renderField("version", "Version (max 60 chars)", pw.version, {
+                  {renderField("build", t("Build"), "MiniXS", { copyValue: "MiniXS" })}
+                  {renderField("version", t("Version (max 60 chars)"), pw.version, {
                     copyValue: pw.version,
                     mono: true,
                   })}
                   {renderField(
                     "pc",
-                    "PC (Rig reference)",
+                    t("PC (Rig reference)"),
                     `${selected.hardware.gpu} (${selected.hardware.vram_gb} GB) · ${selected.hardware.ram_gb} GB RAM`,
                     { copyValue: null }
                   )}
-                  {renderField("driver", "GPU Driver", selected.hardware.driver ?? "Unknown", {
+                  {renderField("driver", t("GPU Driver"), selected.hardware.driver ?? t("Unknown"), {
                     copyValue: selected.hardware.driver ?? null,
                     mono: true,
                   })}
@@ -635,7 +644,7 @@ export function LabRunsView({
 
               {/* 2. Settings Rule Verification */}
               <section className="section-block">
-                <h3 className="section-heading">2 · Settings Rule Verification</h3>
+                <h3 className="section-heading">{t("2 · Settings Rule Verification")}</h3>
                 <div className="flat-list">
                   {renderField(
                     "native1440",
@@ -646,30 +655,30 @@ export function LabRunsView({
                       mono: true,
                       badge: pw.native1440
                         ? { text: "true", tone: "ok" }
-                        : { text: "fails rule", tone: "err" },
+                        : { text: t("fails rule"), tone: "err" },
                     }
                   )}
-                  {renderField("upscaler", "Upscaler", pw.upscalerLabel, {
+                  {renderField("upscaler", t("Upscaler"), pw.upscalerLabel, {
                     copyValue: null,
                     badge: pw.upscalerOk
                       ? { text: pw.upscalerSlug, tone: "ok" }
-                      : { text: "none (fails)", tone: "err" },
+                      : { text: t("none (fails)"), tone: "err" },
                   })}
                   {renderField(
                     "frameGen",
-                    "Frame Generation",
-                    pw.frameGenOk ? "Off" : selected.settings_summary.frame_gen,
+                    t("Frame Generation"),
+                    pw.frameGenOk ? t("Off") : selected.settings_summary.frame_gen,
                     {
                       copyValue: null,
                       badge: pw.frameGenOk
                         ? { text: "none", tone: "ok" }
-                        : { text: "fails rule", tone: "err" },
+                        : { text: t("fails rule"), tone: "err" },
                     }
                   )}
                   {renderField(
                     "rt",
-                    "Ray Tracing (scored separately)",
-                    pw.rtOn ? "On (As on Series X)" : "Off",
+                    t("Ray Tracing (scored separately)"),
+                    pw.rtOn ? t("On (As on Series X)") : t("Off"),
                     {
                       copyValue: null,
                       badge: { text: pw.rtOn ? "on" : "off", tone: pw.rtOn ? "warn" : "neutral" },
@@ -680,29 +689,29 @@ export function LabRunsView({
 
               {/* 3. Playtime & Stability */}
               <section className="section-block">
-                <h3 className="section-heading">3 · Playtime &amp; Stability</h3>
+                <h3 className="section-heading">{t("3 · Playtime & Stability")}</h3>
                 <div className="flat-list">
                   {renderField(
                     "minutes",
-                    "Time played (minutes)",
+                    t("Time played (minutes)"),
                     pw.minutes != null ? `${pw.minutes} min` : "N/A",
                     {
                       copyValue: pw.minutes != null ? String(pw.minutes) : null,
                       mono: true,
                     }
                   )}
-                  {renderField("crashes", "Crashes", String(pw.crashes), {
+                  {renderField("crashes", t("Crashes"), String(pw.crashes), {
                     copyValue: String(pw.crashes),
                     mono: true,
                     badge:
                       pw.crashes === 0
-                        ? { text: "Clean", tone: "ok" }
+                        ? { text: t("Clean"), tone: "ok" }
                         : { text: selected.stability.exit_status, tone: "err" },
                   })}
                   {renderField(
                     "reached",
-                    "How far it got (manual)",
-                    "Select on PortWatch (none / loads / boots / menu / world / playable)",
+                    t("How far it got (manual)"),
+                    t("Select on PortWatch (none / loads / boots / menu / world / playable)"),
                     { copyValue: null }
                   )}
                 </div>
@@ -711,35 +720,35 @@ export function LabRunsView({
               {/* 4. Frame Rate & PresentMon (.csv) / CapFrameX (.json) Capture */}
               <section className="section-block">
                 <div className="section-heading">
-                  <span>4 · Frame Rate (PresentMon / CapFrameX = 4x Weight)</span>
+                  <span>{t("4 · Frame Rate (PresentMon / CapFrameX = 4x Weight)")}</span>
                   <span className="mono" style={{ fontWeight: 400 }}>
                     {selected.performance.source === "presentmon"
                       ? `${
                           selected.presentmon_csv_path?.toLowerCase().endsWith(".json")
                             ? "CapFrameX"
                             : "PresentMon"
-                        } (${selected.performance.sample_count} frames)`
+                        } (${t("{count} frames", { count: selected.performance.sample_count })})`
                       : selected.performance.source === "log"
-                      ? `Run Log (${selected.performance.sample_count} windows)`
-                      : "None"}
+                      ? t("Run Log ({count} windows)", { count: selected.performance.sample_count })
+                      : t("None")}
                   </span>
                 </div>
                 <div className="flat-list">
                   {renderField(
                     "fps_avg",
-                    "Average (fps.avg)",
+                    t("Average (fps.avg)"),
                     pw.fpsAvg ? `${pw.fpsAvg} fps` : "N/A",
                     { copyValue: pw.fpsAvg, mono: true }
                   )}
                   {renderField(
                     "fps_low",
-                    "Lowest / 1% Low (fps.low)",
+                    t("Lowest / 1% Low (fps.low)"),
                     pw.fpsLow ? `${pw.fpsLow} fps` : "N/A",
                     { copyValue: pw.fpsLow, mono: true }
                   )}
                   {renderField(
                     "fps_max",
-                    "Highest (fps.max)",
+                    t("Highest (fps.max)"),
                     pw.fpsMax ? `${pw.fpsMax} fps` : "N/A",
                     { copyValue: pw.fpsMax, mono: true }
                   )}
@@ -762,23 +771,28 @@ export function LabRunsView({
                     if (iwSecs == null) return null;
                     const summaryText =
                       (exclSecs != null && exclSecs > 0.5) || exclFrames > 0
-                        ? `In-world: ${fmtMmSs(iwSecs)} (excluded ${fmtMmSs(exclSecs ?? 0)} menus/loading${
-                            exclFrames > 0 ? ` · ${exclFrames.toLocaleString()} frames` : ""
-                          })`
-                        : `In-world: ${fmtMmSs(iwSecs)} (draws >= 500)`;
-                    return renderField("in_world_filter", "In-world capture", summaryText, {
+                        ? t("In-world: {iw} (excluded {excl} menus/loading{frames})", {
+                            iw: fmtMmSs(iwSecs),
+                            excl: fmtMmSs(exclSecs ?? 0),
+                            frames:
+                              exclFrames > 0
+                                ? ` · ${t("{count} frames", { count: exclFrames.toLocaleString(intlLocale()) })}`
+                                : "",
+                          })
+                        : t("In-world: {iw} (draws >= 500)", { iw: fmtMmSs(iwSecs) });
+                    return renderField("in_world_filter", t("In-world capture"), summaryText, {
                       copyValue: null,
                       mono: true,
                       badge:
                         selected.attachments.presentmon_in_world_filtered || exclFrames > 0
-                          ? { text: "Menus excluded", tone: "ok" }
+                          ? { text: t("Menus excluded"), tone: "ok" }
                           : { text: "draws >= 500", tone: "neutral" },
                     });
                   })()}
                   <div className="lab-field-row" style={{ alignItems: "flex-start", gap: 8 }}>
                     <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                       <span className="lab-field-label">
-                        Frame-time capture (PresentMon .csv or CapFrameX .json)
+                        {t("Frame-time capture (PresentMon .csv or CapFrameX .json)")}
                       </span>
                       <span
                         style={{
@@ -787,11 +801,13 @@ export function LabRunsView({
                         }}
                       >
                         {selectedPm.isReady
-                          ? `Ready (${selectedPm.durationSecs.toFixed(1)}s · ${selectedPm.frames} in-world frames${
-                              selected.attachments.presentmon_in_world_filtered
-                                ? " · trimmed in-world CSV"
-                                : ""
-                            })`
+                          ? t("Ready ({secs}s · {frames} in-world frames{trimmed})", {
+                              secs: selectedPm.durationSecs.toFixed(1),
+                              frames: selectedPm.frames,
+                              trimmed: selected.attachments.presentmon_in_world_filtered
+                                ? ` · ${t("trimmed in-world CSV")}`
+                                : "",
+                            })
                           : selectedPm.warningBadgeText}
                       </span>
                     </div>
@@ -803,17 +819,17 @@ export function LabRunsView({
                         onClick={() => onRevealPresentmon(selected.presentmon_csv_path)}
                         title={
                           !selectedPm.isReady && selected.presentmon_csv_path
-                            ? `Incomplete CSV (${selectedPm.warningBadgeText}) — open folder to inspect`
+                            ? t("Incomplete CSV ({warning}) — open folder to inspect", { warning: selectedPm.warningBadgeText })
                             : selected.presentmon_csv_path
-                            ? `Open folder & highlight ${selected.presentmon_csv_path}`
-                            : "Open lab_runs folder"
+                            ? t("Open folder & highlight {path}", { path: selected.presentmon_csv_path })
+                            : t("Open lab_runs folder")
                         }
                       >
                         <FolderOpen size={13} strokeWidth={1.5} />
                         <span>
                           {!selectedPm.isReady && selected.presentmon_csv_path
-                            ? "Inspect Folder (Incomplete)"
-                            : "Open Capture Folder"}
+                            ? t("Inspect Folder (Incomplete)")
+                            : t("Open Capture Folder")}
                         </span>
                       </button>
                       {selected.presentmon_csv_path && (
@@ -828,8 +844,8 @@ export function LabRunsView({
                           }}
                           title={
                             selectedPm.isReady
-                              ? "Copy full path to paste into PortWatch's Browse file dialog"
-                              : `Export blocked: ${selectedPm.warningBadgeText}`
+                              ? t("Copy full path to paste into PortWatch's Browse file dialog")
+                              : t("Export blocked: {warning}", { warning: selectedPm.warningBadgeText })
                           }
                         >
                           {copiedKey === "csv_path" ? (
@@ -839,10 +855,10 @@ export function LabRunsView({
                           )}
                           <span>
                             {!selectedPm.isReady
-                              ? "CSV Incomplete (<300 frames)"
+                              ? t("CSV Incomplete (<300 frames)")
                               : copiedKey === "csv_path"
-                              ? "Copied Path"
-                              : "Copy File Path"}
+                              ? t("Copied Path")
+                              : t("Copy File Path")}
                           </span>
                         </button>
                       )}
@@ -851,10 +867,10 @@ export function LabRunsView({
                         className="btn btn-ghost"
                         style={{ height: 26, padding: "0 8px", fontSize: 11.5 }}
                         onClick={() => onAttachPresentmon(selected.id)}
-                        title="Attach a PresentMon (.csv) or CapFrameX (.json) capture file"
+                        title={t("Attach a PresentMon (.csv) or CapFrameX (.json) capture file")}
                       >
                         <FileSpreadsheet size={13} strokeWidth={1.5} />
-                        <span>{selected.presentmon_csv_path ? "Change" : "Attach CSV / JSON"}</span>
+                        <span>{selected.presentmon_csv_path ? t("Change") : t("Attach CSV / JSON")}</span>
                       </button>
                     </div>
                   </div>
@@ -880,8 +896,8 @@ export function LabRunsView({
                         <strong style={{ fontSize: 12 }}>{selectedPm.warningBadgeText}</strong>
                         <span style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
                           {etwNeedsSetup
-                            ? "Enable Silent Capture once (adds your Windows user to Performance Log Users via one UAC prompt — no Admin needed on future launches), or press F9 once you're loaded in-world to record 60s+."
-                            : "Silent Capture is already enabled. Wait until you're loaded in-world, then press F9 (or let auto-capture run for 60s+) so PresentMon records ≥ 300 in-world frames."}
+                            ? t("Enable Silent Capture once (adds your Windows user to Performance Log Users via one UAC prompt — no Admin needed on future launches), or press F9 once you're loaded in-world to record 60s+.")
+                            : t("Silent Capture is already enabled. Wait until you're loaded in-world, then press F9 (or let auto-capture run for 60s+) so PresentMon records ≥ 300 in-world frames.")}
                         </span>
                       </div>
                       {etwNeedsSetup && (
@@ -891,53 +907,53 @@ export function LabRunsView({
                           style={{ height: 26, padding: "0 10px", fontSize: 11.5, flexShrink: 0 }}
                           onClick={onGrantPresentMonEtw}
                         >
-                          Enable Silent Capture — No Admin Needed
+                          {t("Enable Silent Capture — No Admin Needed")}
                         </button>
                       )}
                     </div>
                   )}
                 </div>
                 <p style={{ margin: "6px 0 0", fontSize: 11, color: "var(--text-muted)" }}>
-                  Supports PresentMon (.csv) and CapFrameX (.json). PortWatch validates every frame and rejects duplicate captures or recordings under 60s / with flat frame times.
+                  {t("Supports PresentMon (.csv) and CapFrameX (.json). PortWatch validates every frame and rejects duplicate captures or recordings under 60s / with flat frame times.")}
                 </p>
               </section>
 
               {/* 5. Memory (GB, 1 decimal place) */}
               <section className="section-block">
-                <h3 className="section-heading">5 · Memory (GB, 1 Decimal)</h3>
+                <h3 className="section-heading">{t("5 · Memory (GB, 1 Decimal)")}</h3>
                 <div className="flat-list">
                   {renderField(
                     "vram_used",
-                    "Video memory used (vramUsed)",
+                    t("Video memory used (vramUsed)"),
                     pw.vramUsedGb ? `${pw.vramUsedGb} GB` : "N/A",
                     { copyValue: pw.vramUsedGb, mono: true }
                   )}
                   {renderField(
                     "vram_out",
-                    "Ran out of video memory (vramOut)",
-                    pw.vramOut ? "Yes — hit limit / spilled to shared VRAM" : "No",
+                    t("Ran out of video memory (vramOut)"),
+                    pw.vramOut ? t("Yes — hit limit / spilled to shared VRAM") : t("No"),
                     {
                       copyValue: null,
                       badge: pw.vramOut
-                        ? { text: "Check box", tone: "warn" }
-                        : { text: "Leave unchecked", tone: "ok" },
+                        ? { text: t("Check box"), tone: "warn" }
+                        : { text: t("Leave unchecked"), tone: "ok" },
                     }
                   )}
                   {renderField(
                     "ram_used",
-                    "RAM used by the game (ramUsed)",
+                    t("RAM used by the game (ramUsed)"),
                     pw.ramUsedGb ? `${pw.ramUsedGb} GB` : "N/A",
                     { copyValue: pw.ramUsedGb, mono: true }
                   )}
                   {renderField(
                     "ram_out",
-                    "RAM was full (ramOut)",
-                    pw.ramOut ? "Yes — near system RAM ceiling" : "No",
+                    t("RAM was full (ramOut)"),
+                    pw.ramOut ? t("Yes — near system RAM ceiling") : t("No"),
                     {
                       copyValue: null,
                       badge: pw.ramOut
-                        ? { text: "Check box", tone: "warn" }
-                        : { text: "Leave unchecked", tone: "ok" },
+                        ? { text: t("Check box"), tone: "warn" }
+                        : { text: t("Leave unchecked"), tone: "ok" },
                     }
                   )}
                 </div>
@@ -946,20 +962,21 @@ export function LabRunsView({
               {/* 6. Evidence Screenshots (#evidence) */}
               <section className="section-block">
                 <div className="section-heading">
-                  <span>6 · Evidence Screenshot (+1 Evidence)</span>
+                  <span>{t("6 · Evidence Screenshot (+1 Evidence)")}</span>
                   <button
                     type="button"
                     className="btn-ghost"
                     style={{ fontSize: 11, fontWeight: 500 }}
                     onClick={onOpenScreenshotsFolder}
                   >
-                    Open Screenshots Folder
+                    {t("Open Screenshots Folder")}
                   </button>
                 </div>
                 <p style={{ margin: "0 0 8px", fontSize: 11.5, color: "var(--text-secondary)" }}>
-                  Post a <strong>3840×2160</strong> screenshot (within ±3%) with the F3 overlay
-                  visible in <strong>#evidence</strong> on Fluxer, then copy the message link into
-                  PortWatch.
+                  {tn("Post a {res} screenshot (within ±3%) with the F3 overlay visible in {channel} on Fluxer, then copy the message link into PortWatch.", {
+                    res: <strong>3840×2160</strong>,
+                    channel: <strong>#evidence</strong>,
+                  })}
                 </p>
                 {selected.attachments.screenshots.length > 0 ? (
                   <div className="flat-list">
@@ -983,7 +1000,7 @@ export function LabRunsView({
                           ) : (
                             <span className="lab-badge warn">
                               <AlertTriangle size={11} strokeWidth={1.75} />
-                              <span>Not 4K</span>
+                              <span>{t("Not 4K")}</span>
                             </span>
                           )}
                         </div>
@@ -994,7 +1011,7 @@ export function LabRunsView({
                   <div className="flat-list">
                     <div className="flat-row">
                       <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                        No screenshots captured during this session yet (press F12 in-world).
+                        {t("No screenshots captured during this session yet (press F12 in-world).")}
                       </span>
                     </div>
                   </div>
@@ -1005,12 +1022,13 @@ export function LabRunsView({
             {/* 7. Manual-Only Fields Reminder */}
             <div className="notice-strip">
               <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-                <strong>7 · Fill in manually on PortWatch Lab:</strong>{" "}
-                <span className="mono">reached</span> (Doesn&apos;t start → Playable),{" "}
-                <span className="mono">picture</span> (0–100% fidelity vs Series X),{" "}
-                <span className="mono">features</span> (Lighting, Shadows, Textures, Characters,
-                Trees, Water, Sky, Reflections, RT, Vehicles, HUD), and{" "}
-                <span className="mono">note</span> (max 500 chars).
+                <strong>{t("7 · Fill in manually on PortWatch Lab:")}</strong>{" "}
+                {tn("{reached} (Doesn't start → Playable), {picture} (0–100% fidelity vs Series X), {features} (Lighting, Shadows, Textures, Characters, Trees, Water, Sky, Reflections, RT, Vehicles, HUD), and {note} (max 500 chars).", {
+                  reached: <span className="mono">reached</span>,
+                  picture: <span className="mono">picture</span>,
+                  features: <span className="mono">features</span>,
+                  note: <span className="mono">note</span>,
+                })}
               </span>
             </div>
 
@@ -1030,13 +1048,13 @@ export function LabRunsView({
                 onClick={() => setRawDetailsOpen((v) => !v)}
               >
                 {rawDetailsOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                <span>Detailed Runtime Telemetry (Frametime, Shared VRAM, Commit, DRED)</span>
+                <span>{t("Detailed Runtime Telemetry (Frametime, Shared VRAM, Commit, DRED)")}</span>
               </button>
               {rawDetailsOpen && (
                 <div className="flat-list" style={{ marginTop: 8 }}>
                   {renderField(
                     "avg_ft",
-                    "Avg Frametime",
+                    t("Avg Frametime"),
                     selected.performance.avg_frametime_ms != null
                       ? `${selected.performance.avg_frametime_ms.toFixed(2)} ms`
                       : "N/A",
@@ -1044,7 +1062,7 @@ export function LabRunsView({
                   )}
                   {renderField(
                     "gpu_busy",
-                    "GPU Busy / CPU Submit / Copy Back",
+                    t("GPU Busy / CPU Submit / Copy Back"),
                     `${selected.performance.gpu_busy_ms?.toFixed(2) ?? "N/A"} ms · ${
                       selected.performance.cpu_submit_ms?.toFixed(2) ?? "N/A"
                     } ms · ${selected.performance.copy_back_ms?.toFixed(2) ?? "N/A"} ms`,
@@ -1052,13 +1070,13 @@ export function LabRunsView({
                   )}
                   {renderField(
                     "avg_draws",
-                    "Avg Draws / Frame",
+                    t("Avg Draws / Frame"),
                     fmtInt(selected.performance.avg_draws_per_frame),
                     { copyValue: null, mono: true }
                   )}
                   {renderField(
                     "raw_vram",
-                    "Dedicated VRAM / DXGI Budget / Shared VRAM",
+                    t("Dedicated VRAM / DXGI Budget / Shared VRAM"),
                     `${fmtInt(selected.memory.peak_dedicated_vram_mb, " MB")} / ${fmtInt(
                       selected.memory.min_dxgi_budget_mb,
                       " MB"
@@ -1067,7 +1085,7 @@ export function LabRunsView({
                   )}
                   {renderField(
                     "raw_ram",
-                    "Working Set / Private Commit (Peak)",
+                    t("Working Set / Private Commit (Peak)"),
                     `${fmtInt(selected.memory.peak_working_set_mb, " MB")} / ${fmtInt(
                       selected.memory.peak_private_commit_mb,
                       " MB"
@@ -1076,7 +1094,7 @@ export function LabRunsView({
                   )}
                   {renderField(
                     "raw_dred",
-                    "DRED / Device Removed / Fatal Lines",
+                    t("DRED / Device Removed / Fatal Lines"),
                     `${selected.stability.dred_count} / ${selected.stability.device_removed_count} / ${selected.stability.fatal_error_count}`,
                     { copyValue: null, mono: true }
                   )}

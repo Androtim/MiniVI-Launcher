@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 
+import { t } from "../i18n";
+
 import type {
   AddModResult,
   BootstrapState,
@@ -194,7 +196,7 @@ export const api = {
     const selected = await openDialog({
       directory: false,
       multiple: false,
-      title: "Select PresentMon (.csv) or CapFrameX (.json) capture",
+      title: t("Select PresentMon (.csv) or CapFrameX (.json) capture"),
       filters: [
         { name: "PresentMon CSV / CapFrameX JSON", extensions: ["csv", "json"] },
         { name: "PresentMon CSV", extensions: ["csv"] },
@@ -213,8 +215,8 @@ export const api = {
     const selected = await openDialog({
       directory: false,
       multiple: false,
-      title: "Select local MiniXS.exe or MiniVI.exe (or legacy victory.exe)",
-      filters: [{ name: "Executable or Script", extensions: ["exe", "bat", "cmd"] }],
+      title: t("Select local MiniXS.exe or MiniVI.exe (or legacy victory.exe)"),
+      filters: [{ name: t("Executable or Script"), extensions: ["exe", "bat", "cmd"] }],
     });
     return typeof selected === "string" ? selected : null;
   },
@@ -223,8 +225,8 @@ export const api = {
     const selected = await openDialog({
       directory: false,
       multiple: false,
-      title: "Select your Xbox/GDK game .exe (NOT MiniXS.exe or MiniVI.exe)",
-      filters: [{ name: "Windows Executable", extensions: ["exe"] }],
+      title: t("Select your Xbox/GDK game .exe (NOT MiniXS.exe or MiniVI.exe)"),
+      filters: [{ name: t("Windows Executable"), extensions: ["exe"] }],
     });
     return typeof selected === "string" ? selected : null;
   },
@@ -233,8 +235,8 @@ export const api = {
     const selected = await openDialog({
       directory: false,
       multiple: false,
-      title: "Select a MiniXS diagnostic log file (.log or .txt)",
-      filters: [{ name: "Log Files", extensions: ["log", "txt"] }],
+      title: t("Select a MiniXS diagnostic log file (.log or .txt)"),
+      filters: [{ name: t("Log Files"), extensions: ["log", "txt"] }],
     });
     return typeof selected === "string" ? selected : null;
   },
@@ -243,7 +245,7 @@ export const api = {
     const selected = await openDialog({
       directory: false,
       multiple: false,
-      title: "Select a MiniXS mod file (.dll or .asi)",
+      title: t("Select a MiniXS mod file (.dll or .asi)"),
       filters: [{ name: "MiniXS Mods (.dll, .asi)", extensions: ["dll", "asi"] }],
     });
     return typeof selected === "string" ? selected : null;

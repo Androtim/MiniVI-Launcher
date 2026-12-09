@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ArrowRight, ChevronDown, ChevronRight, Puzzle, Save, Trash2 } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Languages, Puzzle, Save, Trash2 } from "lucide-react";
+
+import { LOCALES, setLocale, t, tk, tn, useLocale, type Locale } from "../i18n";
 
 import type {
   EnvOverride,
@@ -75,17 +77,17 @@ const QUICK_OVERRIDES: {
   v2Only?: boolean;
   title?: string;
 }[] = [
-  { key: "VICTORY_WARMUP_RESTART", value: "0", label: "No warmup restart" },
-  { key: "VICTORY_PIPELINE_BOOK", value: "1", label: "Record pipelines" },
+  { key: "VICTORY_WARMUP_RESTART", value: "0", label: tk("No warmup restart") },
+  { key: "VICTORY_PIPELINE_BOOK", value: "1", label: tk("Record pipelines") },
   {
     key: "LARP_MOUSE_CAMERA",
     value: "direct",
-    label: "Direct mouse camera",
+    label: tk("Direct mouse camera"),
     v2Only: true,
-    title: "MiniXS v2.0: sets LARP_MOUSE_CAMERA=direct for direct mouse-look camera control",
+    title: tk("MiniXS v2.0: sets LARP_MOUSE_CAMERA=direct for direct mouse-look camera control"),
   },
-  { key: "VICTORY_SLOT_EVICT", value: "1", label: "Slot eviction" },
-  { key: "VICTORY_NO_WATCHDOG", value: "1", label: "Disable watchdog" },
+  { key: "VICTORY_SLOT_EVICT", value: "1", label: tk("Slot eviction") },
+  { key: "VICTORY_NO_WATCHDOG", value: "1", label: tk("Disable watchdog") },
 ];
 
 const V1_ONLY_OVERRIDE_SUFFIXES = new Set([
@@ -199,6 +201,7 @@ export function SettingsView({
   fullPreloadDisabled,
   onApplySafeNvProfile,
 }: SettingsViewProps) {
+  const locale = useLocale();
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [telemetryPreviewOpen, setTelemetryPreviewOpen] = useState(false);
   const [newKey, setNewKey] = useState("VICTORY_");
@@ -512,12 +515,12 @@ export function SettingsView({
     <div className="view-pad">
       <div className="view-head">
         <div>
-          <h1 className="view-title">Settings</h1>
+          <h1 className="view-title">{t("Settings")}</h1>
           <p className="view-sub">{recommendation.headline}</p>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <select
-            aria-label="Active profile"
+            aria-label={t("Active profile")}
             className="select"
             value={activeProfileId}
             onChange={(e) => {
@@ -527,7 +530,7 @@ export function SettingsView({
           >
             {profiles.map((p) => (
               <option key={p.id} value={p.id}>
-                Profile: {p.name}
+                {t("Profile: {name}", { name: p.name })}
               </option>
             ))}
           </select>
@@ -540,10 +543,10 @@ export function SettingsView({
                 setEditProfileName(activeProfile?.name ?? "");
                 setEditingProfile((v) => !v);
               }}
-              title="Changes auto-save to this custom profile — click to rename or save explicitly"
+              title={t("Changes auto-save to this custom profile — click to rename or save explicitly")}
             >
               <Save size={13} />
-              <span>Update Profile</span>
+              <span>{t("Update Profile")}</span>
             </button>
           )}
           <button
@@ -554,7 +557,7 @@ export function SettingsView({
               setAddingProfile((v) => !v);
             }}
           >
-            New Profile
+            {t("New Profile")}
           </button>
           {isCustomProfile && (
             <button
@@ -564,13 +567,13 @@ export function SettingsView({
                 setEditingProfile(false);
                 onDeleteProfile(activeProfileId);
               }}
-              title="Delete active profile"
+              title={t("Delete active profile")}
             >
               <Trash2 size={14} />
             </button>
           )}
           <button type="button" className="btn" onClick={onResetRecommended}>
-            {isPortWatchLab ? "Restore Lab Specs" : "Reset Auto"}
+            {isPortWatchLab ? t("Restore Lab Specs") : t("Reset Auto")}
           </button>
         </div>
       </div>
@@ -581,14 +584,15 @@ export function SettingsView({
           style={{ flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}
         >
           <span style={{ fontSize: 12 }}>
-            Built-in profile <strong>{activeProfile?.name}</strong> cannot be overwritten — your
-            tweaks apply to this session only.
+            {tn("Built-in profile {name} cannot be overwritten — your tweaks apply to this session only.", {
+              name: <strong>{activeProfile?.name}</strong>,
+            })}
           </span>
           <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
             {customProfiles.length > 0 && (
               <>
                 <select
-                  aria-label="Custom profile to update"
+                  aria-label={t("Custom profile to update")}
                   className="select"
                   style={{ height: 26, fontSize: 11.5 }}
                   value={effectiveUpdateTargetId}
@@ -611,7 +615,7 @@ export function SettingsView({
                   }}
                 >
                   <Save size={12} />
-                  <span>Update Profile</span>
+                  <span>{t("Update Profile")}</span>
                 </button>
               </>
             )}
@@ -621,7 +625,7 @@ export function SettingsView({
               style={{ height: 26, padding: "0 9px", fontSize: 11.5 }}
               onClick={() => setAddingProfile(true)}
             >
-              Save as New
+              {t("Save as New")}
             </button>
             <button
               type="button"
@@ -629,7 +633,7 @@ export function SettingsView({
               style={{ height: 26, padding: "0 9px", fontSize: 11.5 }}
               onClick={() => onSelectProfile(activeProfileId)}
             >
-              Revert
+              {t("Revert")}
             </button>
           </div>
         </div>
@@ -641,7 +645,7 @@ export function SettingsView({
             type="text"
             className="input"
             style={{ flex: 1 }}
-            placeholder="Custom profile name..."
+            placeholder={t("Custom profile name...")}
             value={editProfileName}
             onChange={(e) => setEditProfileName(e.target.value)}
             onKeyDown={(e) => {
@@ -659,10 +663,10 @@ export function SettingsView({
               setEditingProfile(false);
             }}
           >
-            Save Changes
+            {t("Save Changes")}
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => setEditingProfile(false)}>
-            Cancel
+            {t("Cancel")}
           </button>
         </div>
       )}
@@ -680,22 +684,22 @@ export function SettingsView({
             style={{ justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 3, flex: 1, minWidth: 260 }}>
-              <strong>8 GB VRAM / 16 GB RAM Safe Profile Active</strong>
+              <strong>{t("8 GB VRAM / 16 GB RAM Safe Profile Active")}</strong>
               <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
-                Tuned for 8 GB VRAM + 16 GB RAM rigs: Series S (1080p) &middot;{" "}
-                {hardware.gpu.supports_dlss ? "DLSS Quality" : "FSR Quality"} &middot; RT Off &middot;{" "}
-                Frame Gen Off &middot;{" "}
-                {settings.stream_budget_mb ? (
-                  <span className="mono">--stream-budget {settings.stream_budget_mb}</span>
-                ) : (
-                  <span>Auto Stream Budget (DXGI Smart Memory)</span>
-                )}
-                .
+                {tn("Tuned for 8 GB VRAM + 16 GB RAM rigs: Series S (1080p) · {upscaler} · RT Off · Frame Gen Off · {budget}.", {
+                  upscaler: hardware.gpu.supports_dlss ? t("DLSS Quality") : t("FSR Quality"),
+                  budget: settings.stream_budget_mb ? (
+                    <span className="mono">--stream-budget {settings.stream_budget_mb}</span>
+                  ) : (
+                    <span>{t("Auto Stream Budget (DXGI Smart Memory)")}</span>
+                  ),
+                })}
                 {hardware.gpu.vendor === "nvidia" && !isSafeNv1024Applied && (
                   <>
                     {" "}
-                    On NVIDIA GPUs, also apply <span className="mono">nv-profile --mb 1024</span> once
-                    so shader heap stays safely within 16 GB system RAM.
+                    {tn("On NVIDIA GPUs, also apply {cmd} once so shader heap stays safely within 16 GB system RAM.", {
+                      cmd: <span className="mono">nv-profile --mb 1024</span>,
+                    })}
                   </>
                 )}
               </span>
@@ -703,7 +707,7 @@ export function SettingsView({
             {hardware.gpu.vendor === "nvidia" && onApplySafeNvProfile && (
               isSafeNv1024Applied ? (
                 <span className="lab-badge ok" style={{ flexShrink: 0 }}>
-                  &#x2713; 1024 MB heap applied
+                  &#x2713; {t("1024 MB heap applied")}
                 </span>
               ) : (
                 <button
@@ -712,7 +716,7 @@ export function SettingsView({
                   style={{ height: 27, padding: "0 11px", fontSize: 11.5, flexShrink: 0 }}
                   onClick={onApplySafeNvProfile}
                 >
-                  Apply nv-profile --mb 1024 (Admin)
+                  {t("Apply nv-profile --mb 1024 (Admin)")}
                 </button>
               )
             )}
@@ -728,8 +732,8 @@ export function SettingsView({
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: 10 }}>
             <strong>
               {isPortWatchCompliant
-                ? "PortWatch Lab Report Specs Active — 1440p → 4K (Render 2560×1440, Output 3840×2160)"
-                : "Modified from PortWatch Lab Specs"}
+                ? t("PortWatch Lab Report Specs Active — 1440p → 4K (Render 2560×1440, Output 3840×2160)")
+                : t("Modified from PortWatch Lab Specs")}
             </strong>
             {!isPortWatchCompliant && (
               <button
@@ -738,21 +742,21 @@ export function SettingsView({
                 style={{ height: 24, padding: "0 9px", fontSize: 11.5 }}
                 onClick={onResetRecommended}
               >
-                Restore Exact Specs
+                {t("Restore Exact Specs")}
               </button>
             )}
           </div>
           <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
-            Locked to vanilla 1440p &rarr; 4K · Quality Upscaler (DLSS/FSR Quality) · Frame Generation Off · F3 FPS Overlay On · Uncapped FPS · DRED Off · No custom flags or driver upscaling (RSR/NIS).{" "}
-            Windowed or Borderless Fullscreen can be toggled freely below (ideal for 21:9 / 32:9 ultrawide monitors).
+            {t("Locked to vanilla 1440p → 4K · Quality Upscaler (DLSS/FSR Quality) · Frame Generation Off · F3 FPS Overlay On · Uncapped FPS · DRED Off · No custom flags or driver upscaling (RSR/NIS).")}{" "}
+            {t("Windowed or Borderless Fullscreen can be toggled freely below (ideal for 21:9 / 32:9 ultrawide monitors).")}
           </span>
           <span style={{ color: "var(--text-primary)", fontSize: 12 }}>
-            Custom settings &amp; mods are temporarily bypassed for clean Lab reports (
-            <span className="mono">LARP_NO_MODS=1</span>) and automatically restored when you switch
-            profiles.
+            {tn("Custom settings & mods are temporarily bypassed for clean Lab reports ({noMods}) and automatically restored when you switch profiles.", {
+              noMods: <span className="mono">LARP_NO_MODS=1</span>,
+            })}
           </span>
           <span style={{ color: "var(--text-muted)", fontSize: 11.5 }}>
-            On a 1440p or 1080p display, MiniXS v2.1.0-rc.2+ captures true 3840&times;2160 backbuffer screenshots natively on F12 into your Screenshots folder.
+            {t("On a 1440p or 1080p display, MiniXS v2.1.0-rc.2+ captures true 3840×2160 backbuffer screenshots natively on F12 into your Screenshots folder.")}
           </span>
         </div>
       )}
@@ -764,7 +768,7 @@ export function SettingsView({
               type="text"
               className="input"
               style={{ flex: 1 }}
-              placeholder="Name for new profile (copies current settings)..."
+              placeholder={t("Name for new profile (copies current settings)...")}
               value={profileName}
               onChange={(e) => setProfileName(e.target.value)}
             />
@@ -778,17 +782,17 @@ export function SettingsView({
                 setAddingProfile(false);
               }}
             >
-              Save New
+              {t("Save New")}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => setAddingProfile(false)}>
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
           {customProfiles.length > 0 && (
             <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12, color: "var(--text-secondary)" }}>
-              <span>Or update an existing custom profile:</span>
+              <span>{t("Or update an existing custom profile:")}</span>
               <select
-                aria-label="Existing custom profile to overwrite"
+                aria-label={t("Existing custom profile to overwrite")}
                 className="select"
                 style={{ height: 26, fontSize: 12 }}
                 value={effectiveUpdateTargetId}
@@ -810,7 +814,7 @@ export function SettingsView({
                   setAddingProfile(false);
                 }}
               >
-                Update Existing
+                {t("Update Existing")}
               </button>
             </div>
           )}
@@ -819,7 +823,7 @@ export function SettingsView({
 
       {/* Graphics */}
       <section className="section-block">
-        <h2 className="section-heading">Graphics</h2>
+        <h2 className="section-heading">{t("Graphics")}</h2>
         <p
           style={{
             margin: "0 0 8px",
@@ -828,16 +832,16 @@ export function SettingsView({
             lineHeight: 1.45,
           }}
         >
-          Adjust Profile, Resolution, DLSS/FSR, Ray Tracing, and FPS Cap here (clean per-launch
-          flags). Leave in-game <span className="mono">F10</span> Graphics on default so overrides
-          don&apos;t stick across restarts.
+          {tn("Adjust Profile, Resolution, DLSS/FSR, Ray Tracing, and FPS Cap here (clean per-launch flags). Leave in-game {f10} Graphics on default so overrides don't stick across restarts.", {
+            f10: <span className="mono">F10</span>,
+          })}
         </p>
         <div className="flat-list">
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Console Profile</span>
+              <span className="flat-row-title">{t("Console Profile")}</span>
               <span className="flat-row-sub">
-                Series X for 10 GB+ VRAM; Series S for 8 GB headroom and faster frame pacing.
+                {t("Series X for 10 GB+ VRAM; Series S for 8 GB headroom and faster frame pacing.")}
               </span>
             </div>
             <div className="seg">
@@ -861,11 +865,11 @@ export function SettingsView({
           {settings.console_profile === "series-x" ? (
             <div className="flat-row">
               <div className="flat-row-main">
-                <span className="flat-row-title">Output Resolution</span>
+                <span className="flat-row-title">{t("Output Resolution")}</span>
                 <span className="flat-row-sub">
                   {isV2Build
-                    ? "Native / Desktop omits --res (leaves LARP_RESOLUTION unset) so 21:9 and 32:9 ultrawide monitors keep native aspect ratio without 16:9 stretching."
-                    : "Native 1440p, 1080p upscaled to 1440p, or stock 4K."}
+                    ? t("Native / Desktop omits --res (leaves LARP_RESOLUTION unset) so 21:9 and 32:9 ultrawide monitors keep native aspect ratio without 16:9 stretching.")
+                    : t("Native 1440p, 1080p upscaled to 1440p, or stock 4K.")}
                 </span>
               </div>
               <select
@@ -875,8 +879,8 @@ export function SettingsView({
               >
                 <option value="native">
                   {isV2Build
-                    ? "Native / Desktop (Ultrawide safe)"
-                    : "Native / Desktop (1440p on v1)"}
+                    ? t("Native / Desktop (Ultrawide safe)")
+                    : t("Native / Desktop (1440p on v1)")}
                 </option>
                 <option value="1080to1440">1080p -&gt; 1440p (16:9)</option>
                 <option value="1440">1440p (2560x1440, 16:9)</option>
@@ -887,12 +891,12 @@ export function SettingsView({
             <div className="flat-row">
               <div className="flat-row-main">
                 <span className="flat-row-title">
-                  {isV2Build ? "Series S Resolution" : "Series S Scene Height"}
+                  {isV2Build ? t("Series S Resolution") : t("Series S Scene Height")}
                 </span>
                 <span className="flat-row-sub">
                   {isV2Build
-                    ? "Choose Native / Desktop for ultrawide (omits --res), or 1080p / 900p / 720p."
-                    : "Paired with DLSS mode when DLSS is enabled."}
+                    ? t("Choose Native / Desktop for ultrawide (omits --res), or 1080p / 900p / 720p.")
+                    : t("Paired with DLSS mode when DLSS is enabled.")}
                 </span>
               </div>
               <select
@@ -901,19 +905,19 @@ export function SettingsView({
                 onChange={(e) => patch({ series_s_res: e.target.value })}
               >
                 {isV2Build && (
-                  <option value="native">Native / Desktop (Ultrawide safe)</option>
+                  <option value="native">{t("Native / Desktop (Ultrawide safe)")}</option>
                 )}
                 <option value="1080">{isV2Build ? "1080p" : "1080p (DLAA)"}</option>
                 <option value="900">900p</option>
-                <option value="720">{isV2Build ? "720p" : "720p (Quality)"}</option>
+                <option value="720">{isV2Build ? "720p" : t("720p (Quality)")}</option>
                 {(!isV2Build || settings.series_s_res === "626") && (
                   <option value="626">
-                    {isV2Build ? "626p (v1 only -> 720p)" : "626p (Balanced)"}
+                    {isV2Build ? t("626p (v1 only -> 720p)") : t("626p (Balanced)")}
                   </option>
                 )}
                 {(!isV2Build || settings.series_s_res === "540") && (
                   <option value="540">
-                    {isV2Build ? "540p (v1 only -> 720p)" : "540p (Performance)"}
+                    {isV2Build ? t("540p (v1 only -> 720p)") : t("540p (Performance)")}
                   </option>
                 )}
               </select>
@@ -922,11 +926,11 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Upscaler</span>
+              <span className="flat-row-title">{t("Upscaler")}</span>
               <span className="flat-row-sub">
                 {hardware.gpu.supports_dlss
-                  ? "NVIDIA DLSS supported on this GPU."
-                  : "Built-in / FSR upscaling recommended on non-RTX GPUs."}
+                  ? t("NVIDIA DLSS supported on this GPU.")
+                  : t("Built-in / FSR upscaling recommended on non-RTX GPUs.")}
               </span>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -946,7 +950,7 @@ export function SettingsView({
                       })
                     }
                   >
-                    {u === "dlss" ? "DLSS" : u === "fsr" ? "FSR" : "Off"}
+                    {u === "dlss" ? "DLSS" : u === "fsr" ? "FSR" : t("Off")}
                   </button>
                 ))}
               </div>
@@ -957,9 +961,9 @@ export function SettingsView({
                   onChange={(e) => patch({ dlss_mode: e.target.value })}
                 >
                   <option value="dlaa">DLAA</option>
-                  <option value="quality">Quality</option>
-                  <option value="balanced">Balanced</option>
-                  <option value="performance">Performance</option>
+                  <option value="quality">{t("Quality")}</option>
+                  <option value="balanced">{t("Balanced")}</option>
+                  <option value="performance">{t("Performance")}</option>
                 </select>
               )}
             </div>
@@ -967,8 +971,8 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Frame Generation</span>
-              <span className="flat-row-sub">Uses ~1.5-2 GB extra VRAM. Auto picks DLSS FG (RTX 40/50) or FSR 3.</span>
+              <span className="flat-row-title">{t("Frame Generation")}</span>
+              <span className="flat-row-sub">{t("Uses ~1.5-2 GB extra VRAM. Auto picks DLSS FG (RTX 40/50) or FSR 3.")}</span>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               <select
@@ -976,8 +980,8 @@ export function SettingsView({
                 value={settings.frame_gen}
                 onChange={(e) => patch({ frame_gen: e.target.value })}
               >
-                <option value="off">Off</option>
-                <option value="auto">Auto (2x)</option>
+                <option value="off">{t("Off")}</option>
+                <option value="auto">{t("Auto (2x)")}</option>
                 <option value="2x">2x</option>
                 <option value="3x">3x</option>
                 <option value="4x">4x</option>
@@ -987,32 +991,32 @@ export function SettingsView({
                 value={settings.frame_gen_type}
                 onChange={(e) => patch({ frame_gen_type: e.target.value })}
               >
-                <option value="auto">Backend: Auto</option>
-                <option value="dlss">Backend: DLSS</option>
-                <option value="fsr">Backend: FSR 3</option>
+                <option value="auto">{t("Backend: {name}", { name: t("Auto") })}</option>
+                <option value="dlss">{t("Backend: {name}", { name: "DLSS" })}</option>
+                <option value="fsr">{t("Backend: {name}", { name: "FSR 3" })}</option>
               </select>
             </div>
           </div>
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Ray Tracing</span>
+              <span className="flat-row-title">{t("Ray Tracing")}</span>
               <span className="flat-row-sub">
                 {isV2Build
                   ? effectiveRtMode === "hw"
-                    ? "Hardware RT (DXR 1.1) — recommended default on MiniXS v2.0 (~270 MB VRAM, 30+ fps on 8 GB RTX). Required for RTGI indirect lighting in interiors and at night."
+                    ? t("Hardware RT (DXR 1.1) — recommended default on MiniXS v2.0 (~270 MB VRAM, 30+ fps on 8 GB RTX). Required for RTGI indirect lighting in interiors and at night.")
                     : effectiveRtMode === "sw"
-                    ? "Software RT is v1-only — switch to Hardware RT (DXR 1.1) on MiniXS v2.0, otherwise night and interiors will be pitch black without RTGI."
-                    : "Ray Tracing Off (LARP_HW_RT=0) — Warning: MiniXS v2.0 relies on Hardware RTGI for indirect lighting, so night and interiors will appear very dark / pitch black."
+                    ? t("Software RT is v1-only — switch to Hardware RT (DXR 1.1) on MiniXS v2.0, otherwise night and interiors will be pitch black without RTGI.")
+                    : t("Ray Tracing Off (LARP_HW_RT=0) — Warning: MiniXS v2.0 relies on Hardware RTGI for indirect lighting, so night and interiors will appear very dark / pitch black.")
                   : effectiveRtMode === "hw"
-                  ? "Hardware RT (DXR 1.1) — uses dedicated RT cores (RTX / RDNA 2+ / Arc; requires v2026.12.03.08+)."
+                  ? t("Hardware RT (DXR 1.1) — uses dedicated RT cores (RTX / RDNA 2+ / Arc; requires v2026.12.03.08+).")
                   : effectiveRtMode === "sw"
-                  ? "Software RT — compute BVH ray-traced lighting (works on all GPUs; heavier GPU load)."
+                  ? t("Software RT — compute BVH ray-traced lighting (works on all GPUs; heavier GPU load).")
                   : supportsDxr11 && versionSupportsHwRt
-                  ? "Ray-traced lighting. Hardware RT (DXR 1.1) is recommended on your GPU when turning RT on."
+                  ? t("Ray-traced lighting. Hardware RT (DXR 1.1) is recommended on your GPU when turning RT on.")
                   : supportsDxr11
-                  ? "Ray-traced lighting. Update to v2026.12.03.08+ or v2.0 to use Hardware RT (DXR 1.1)."
-                  : "Ray-traced lighting (Hardware RT requires NVIDIA RTX, AMD RDNA 2+, or Intel Arc)."}
+                  ? t("Ray-traced lighting. Update to v2026.12.03.08+ or v2.0 to use Hardware RT (DXR 1.1).")
+                  : t("Ray-traced lighting (Hardware RT requires NVIDIA RTX, AMD RDNA 2+, or Intel Arc).")}
               </span>
             </div>
             <div className="seg">
@@ -1026,20 +1030,20 @@ export function SettingsView({
                 onClick={() => patch({ ray_tracing: false, ray_tracing_mode: "off" })}
                 title={
                   isV2Build
-                    ? "Warning: MiniXS v2.0 relies on Hardware RTGI for indirect lighting — disabling RT (LARP_HW_RT=0) makes night and interiors very dark / pitch black."
-                    : "Disable Ray Tracing (VICTORY_HW_RT=0)"
+                    ? t("Warning: MiniXS v2.0 relies on Hardware RTGI for indirect lighting — disabling RT (LARP_HW_RT=0) makes night and interiors very dark / pitch black.")
+                    : t("Disable Ray Tracing (VICTORY_HW_RT=0)")
                 }
               >
-                Off
+                {t("Off")}
               </button>
               {!isV2Build && (
                 <button
                   type="button"
                   className={effectiveRtMode === "sw" ? "active" : ""}
                   onClick={() => patch({ ray_tracing: true, ray_tracing_mode: "sw" })}
-                  title="Software RT (v1 only: VICTORY_BVH_BUILDER=1, VICTORY_RAYS=1)"
+                  title={t("Software RT (v1 only: VICTORY_BVH_BUILDER=1, VICTORY_RAYS=1)")}
                 >
-                  Software RT
+                  {t("Software RT")}
                 </button>
               )}
               <button
@@ -1050,12 +1054,12 @@ export function SettingsView({
                 title={
                   supportsDxr11
                     ? isV2Build
-                      ? "Hardware RT DXR 1.1 (VICTORY_HW_RT=1, LARP_HW_RT=1 — recommended default on MiniXS v2.0)"
-                      : "Hardware RT DXR 1.1 (VICTORY_HW_RT=1, VICTORY_RAYS=1 — v2026.12.03.08+)"
-                    : "Requires NVIDIA RTX, AMD RDNA 2+ (RX 6000+), or Intel Arc GPU"
+                      ? t("Hardware RT DXR 1.1 (VICTORY_HW_RT=1, LARP_HW_RT=1 — recommended default on MiniXS v2.0)")
+                      : t("Hardware RT DXR 1.1 (VICTORY_HW_RT=1, VICTORY_RAYS=1 — v2026.12.03.08+)")
+                    : t("Requires NVIDIA RTX, AMD RDNA 2+ (RX 6000+), or Intel Arc GPU")
                 }
               >
-                Hardware RT (DXR 1.1)
+                {t("Hardware RT (DXR 1.1)")}
               </button>
             </div>
           </div>
@@ -1064,15 +1068,37 @@ export function SettingsView({
 
       {/* Display & Input */}
       <section className="section-block">
-        <h2 className="section-heading">Display &amp; Input</h2>
+        <h2 className="section-heading">{t("Display & Input")}</h2>
         <div className="flat-list">
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Fullscreen</span>
+              <span className="flat-row-title" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                <Languages size={14} strokeWidth={1.9} />
+                <span>{t("Language")}</span>
+              </span>
+              <span className="flat-row-sub">{t("Launcher interface language.")}</span>
+            </div>
+            <select
+              aria-label={t("Language")}
+              className="select"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as Locale)}
+            >
+              {LOCALES.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flat-row">
+            <div className="flat-row-main">
+              <span className="flat-row-title">{t("Fullscreen")}</span>
               <span className="flat-row-sub">
                 {isPortWatchLab
-                  ? "Launch in borderless fullscreen instead of windowed mode. Unlocked on PortWatch Lab presets — use Windowed on 21:9 / 32:9 ultrawide monitors to avoid 16:9 stretching."
-                  : "Launch in fullscreen instead of windowed mode."}
+                  ? t("Launch in borderless fullscreen instead of windowed mode. Unlocked on PortWatch Lab presets — use Windowed on 21:9 / 32:9 ultrawide monitors to avoid 16:9 stretching.")
+                  : t("Launch in fullscreen instead of windowed mode.")}
               </span>
             </div>
             <label className="switch">
@@ -1088,9 +1114,9 @@ export function SettingsView({
           {isV2Build && (
             <div className="flat-row">
               <div className="flat-row-main">
-                <span className="flat-row-title">HDR Output (LARP_HDR=1)</span>
+                <span className="flat-row-title">{t("HDR Output (LARP_HDR=1)")}</span>
                 <span className="flat-row-sub">
-                  Enables HDR10 output on HDR-capable displays with Windows HDR turned on (MiniXS v2.0+).
+                  {t("Enables HDR10 output on HDR-capable displays with Windows HDR turned on (MiniXS v2.0+).")}
                 </span>
               </div>
               <label className="switch">
@@ -1106,8 +1132,8 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">F3 Stats Overlay on Startup</span>
-              <span className="flat-row-sub">Show FPS, frame time, and VRAM immediately on launch.</span>
+              <span className="flat-row-title">{t("F3 Stats Overlay on Startup")}</span>
+              <span className="flat-row-sub">{t("Show FPS, frame time, and VRAM immediately on launch.")}</span>
             </div>
             <label className="switch">
               <input
@@ -1121,15 +1147,15 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Frame Rate Limit</span>
-              <span className="flat-row-sub">Cap maximum FPS or leave uncapped for benchmarking.</span>
+              <span className="flat-row-title">{t("Frame Rate Limit")}</span>
+              <span className="flat-row-sub">{t("Cap maximum FPS or leave uncapped for benchmarking.")}</span>
             </div>
             <select
               className="select mono"
               value={settings.fps_limit}
               onChange={(e) => patch({ fps_limit: Number(e.target.value) })}
             >
-              <option value={1000}>Uncapped</option>
+              <option value={1000}>{t("Uncapped")}</option>
               <option value={30}>30 FPS</option>
               <option value={60}>60 FPS</option>
               <option value={90}>90 FPS</option>
@@ -1140,20 +1166,20 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Mouse &amp; Keyboard Input</span>
+              <span className="flat-row-title">{t("Mouse & Keyboard Input")}</span>
               <span className="flat-row-sub">
                 {isV2Build ? (
                   <>
-                    Enable for Mouse &amp; Keyboard controls with PC keyboard prompts (
-                    <span className="mono">LARP_CONTROLS=mnk</span>,{" "}
-                    <span className="mono">LARP_PROMPTS=keys</span>). Leave off for Auto mode so
-                    controllers work out of the box.
+                    {tn("Enable for Mouse & Keyboard controls with PC keyboard prompts ({controls}, {prompts}). Leave off for Auto mode so controllers work out of the box.", {
+                      controls: <span className="mono">LARP_CONTROLS=mnk</span>,
+                      prompts: <span className="mono">LARP_PROMPTS=keys</span>,
+                    })}
                   </>
                 ) : (
                   <>
-                    Temporarily disables physical controllers until coexistence ships. Enable for
-                    Keyboard + Mouse (<span className="mono">VICTORY_MNK=1</span>), or leave off for
-                    controllers (synced to victory-settings.txt so in-game F1 toggles also work).
+                    {tn("Temporarily disables physical controllers until coexistence ships. Enable for Keyboard + Mouse ({mnk}), or leave off for controllers (synced to victory-settings.txt so in-game F1 toggles also work).", {
+                      mnk: <span className="mono">VICTORY_MNK=1</span>,
+                    })}
                   </>
                 )}
               </span>
@@ -1170,8 +1196,8 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Skip Intro Videos</span>
-              <span className="flat-row-sub">Faster startup loop for repeated testing.</span>
+              <span className="flat-row-title">{t("Skip Intro Videos")}</span>
+              <span className="flat-row-sub">{t("Faster startup loop for repeated testing.")}</span>
             </div>
             <label className="switch">
               <input
@@ -1187,20 +1213,21 @@ export function SettingsView({
 
       {/* Storage & Saves */}
       <section className="section-block">
-        <h2 className="section-heading">Storage &amp; Saves</h2>
+        <h2 className="section-heading">{t("Storage & Saves")}</h2>
         <div className="flat-list">
           {onOpenSavesTab && (
             <div className="flat-row">
               <div className="flat-row-main">
                 <span className="flat-row-title" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
                   <Save size={14} strokeWidth={1.9} />
-                  <span>Saves &amp; Local Backups</span>
+                  <span>{t("Saves & Local Backups")}</span>
                 </span>
                 <span className="flat-row-sub">
-                  Open your saves folder, switch save profiles, or take 1-click backups in the dedicated
-                  Saves tab.{" "}
+                  {t("Open your saves folder, switch save profiles, or take 1-click backups in the dedicated Saves tab.")}{" "}
                   {saveBackupsCount > 0
-                    ? `(${saveBackupsCount} local backup${saveBackupsCount === 1 ? "" : "s"})`
+                    ? saveBackupsCount === 1
+                      ? t("({count} local backup)", { count: saveBackupsCount })
+                      : t("({count} local backups)", { count: saveBackupsCount })
                     : `(${settings.data_dir ?? defaultDataDir})`}
                 </span>
               </div>
@@ -1210,7 +1237,7 @@ export function SettingsView({
                 style={{ flexShrink: 0 }}
                 onClick={onOpenSavesTab}
               >
-                <span>Manage Saves</span>
+                <span>{t("Manage Saves")}</span>
                 <ArrowRight size={13} />
               </button>
             </div>
@@ -1219,27 +1246,27 @@ export function SettingsView({
           <div className="flat-row" style={{ alignItems: "flex-start" }}>
             <div className="flat-row-main">
               <span className="flat-row-title">
-                Cache Folder (VICTORY_CACHE_DIR / LARP_CACHE_DIR)
+                {t("Cache Folder (VICTORY_CACHE_DIR / LARP_CACHE_DIR)")}
               </span>
               <span className="flat-row-sub">
-                Translated shaders and pipeline caches. Move to another drive if C: is low on space.
+                {t("Translated shaders and pipeline caches. Move to another drive if C: is low on space.")}
               </span>
               <span className="flat-row-sub mono" style={{ marginTop: 2 }}>
-                {settings.cache_dir ?? `${defaultCacheDir} (default)`}
+                {settings.cache_dir ?? t("{dir} (default)", { dir: defaultCacheDir })}
               </span>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexShrink: 0 }}>
               <button type="button" className="btn" onClick={onPickCacheDir}>
-                Browse...
+                {t("Browse...")}
               </button>
               {settings.cache_dir && (
                 <button
                   type="button"
                   className="btn"
                   onClick={() => patch({ cache_dir: null })}
-                  title={`Reset to ${defaultCacheDir}`}
+                  title={t("Reset to {dir}", { dir: defaultCacheDir })}
                 >
-                  Reset
+                  {t("Reset")}
                 </button>
               )}
             </div>
@@ -1250,21 +1277,23 @@ export function SettingsView({
       {/* Compact shortcut to dedicated Mods tab */}
       {onOpenModsTab && (
         <section className="section-block">
-          <h2 className="section-heading">Mods (MiniXS v2.1.0+)</h2>
+          <h2 className="section-heading">{t("Mods (MiniXS v2.1.0+)")}</h2>
           <div className="flat-list">
             <div className="flat-row">
               <div className="flat-row-main">
                 <span className="flat-row-title" style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
                   <Puzzle size={14} strokeWidth={1.9} />
-                  <span>Native Mod Manager</span>
+                  <span>{t("Native Mod Manager")}</span>
                 </span>
                 <span className="flat-row-sub">
-                  Add, toggle, or remove <span className="mono">.dll</span> /{" "}
-                  <span className="mono">.asi</span> mods and manage <span className="mono">winmm.dll</span>{" "}
-                  proxies in the dedicated Mods tab.{" "}
+                  {tn("Add, toggle, or remove {dll} / {asi} mods and manage {winmm} proxies in the dedicated Mods tab.", {
+                    dll: <span className="mono">.dll</span>,
+                    asi: <span className="mono">.asi</span>,
+                    winmm: <span className="mono">winmm.dll</span>,
+                  })}{" "}
                   {totalModsCount > 0
-                    ? `(${enabledModsCount} active of ${totalModsCount} installed)`
-                    : "(No mods installed yet)"}
+                    ? t("({active} active of {total} installed)", { active: enabledModsCount, total: totalModsCount })
+                    : t("(No mods installed yet)")}
                 </span>
               </div>
               <button
@@ -1273,7 +1302,7 @@ export function SettingsView({
                 style={{ flexShrink: 0 }}
                 onClick={onOpenModsTab}
               >
-                <span>Manage Mods</span>
+                <span>{t("Manage Mods")}</span>
                 <ArrowRight size={13} />
               </button>
             </div>
@@ -1283,22 +1312,21 @@ export function SettingsView({
 
       {/* Diagnostics & Testing */}
       <section className="section-block">
-        <h2 className="section-heading">Diagnostics &amp; Testing</h2>
+        <h2 className="section-heading">{t("Diagnostics & Testing")}</h2>
         <div className="flat-list">
           <div className="flat-row" style={{ alignItems: "flex-start" }}>
             <div className="flat-row-main">
-              <span className="flat-row-title">Auto-Start PresentMon Once In-World (Silent ETW)</span>
+              <span className="flat-row-title">{t("Auto-Start PresentMon Once In-World (Silent ETW)")}</span>
               <span className="flat-row-sub">
-                When silent ETW permission is enabled, automatically starts PresentMon after{" "}
-                <span className="mono">draws/frame &ge; 500</span> is sustained for ~10s in-world so
-                menu/loading frames are never recorded. Manual capture via{" "}
-                <span className="mono">F9</span> or the <strong>Start Capture</strong> button on
-                Play always works regardless of this toggle.
+                {tn("When silent ETW permission is enabled, automatically starts PresentMon after {draws} is sustained for ~10s in-world so menu/loading frames are never recorded. Manual capture via {f9} or the {start} button on Play always works regardless of this toggle.", {
+                  draws: <span className="mono">draws/frame &ge; 500</span>,
+                  f9: <span className="mono">F9</span>,
+                  start: <strong>{t("Start Capture")}</strong>,
+                })}
               </span>
               {presentMonStatus && !presentMonStatus.etw_ready && (
                 <span className="flat-row-sub" style={{ marginTop: 4, color: "var(--warn)" }}>
-                  Disabled until silent ETW (Performance Log Users) is enabled so PresentMon never
-                  interrupts gameplay with a UAC prompt mid-game.
+                  {t("Disabled until silent ETW (Performance Log Users) is enabled so PresentMon never interrupts gameplay with a UAC prompt mid-game.")}
                 </span>
               )}
               {presentMonStatus && (
@@ -1318,7 +1346,7 @@ export function SettingsView({
                       disabled={installingPresentMon}
                       onClick={onInstallPresentMon}
                     >
-                      {installingPresentMon ? "Downloading..." : "Install PresentMon (MIT)"}
+                      {installingPresentMon ? t("Downloading...") : t("Install PresentMon (MIT)")}
                     </button>
                   )}
                   {!presentMonStatus.etw_ready && (
@@ -1328,7 +1356,7 @@ export function SettingsView({
                       style={{ height: 26, padding: "0 10px", fontSize: 11.5 }}
                       onClick={onGrantPresentMonEtw}
                     >
-                      Enable Silent ETW (Performance Log Users)
+                      {t("Enable Silent ETW (Performance Log Users)")}
                     </button>
                   )}
                 </div>
@@ -1347,9 +1375,9 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">D3D12 DRED Crash Breadcrumbs</span>
+              <span className="flat-row-title">{t("D3D12 DRED Crash Breadcrumbs")}</span>
               <span className="flat-row-sub">
-                Off by default. Light and Full are for GPU crash debugging only and hurt FPS.
+                {t("Off by default. Light and Full are for GPU crash debugging only and hurt FPS.")}
               </span>
             </div>
             <div className="seg">
@@ -1360,14 +1388,14 @@ export function SettingsView({
                   className={settings.dred_mode === m ? "active" : ""}
                   title={
                     m === "off"
-                      ? "Recommended for normal play and benchmarking (no driver overhead)"
+                      ? t("Recommended for normal play and benchmarking (no driver overhead)")
                       : m === "light"
-                      ? "GPU crash debugging only — reduces FPS"
-                      : "GPU crash debugging only — noticeable NVIDIA driver overhead and lower FPS"
+                      ? t("GPU crash debugging only — reduces FPS")
+                      : t("GPU crash debugging only — noticeable NVIDIA driver overhead and lower FPS")
                   }
                   onClick={() => patch({ dred_mode: m })}
                 >
-                  {m === "off" ? "Off" : m === "light" ? "Light" : "Full"}
+                  {m === "off" ? t("Off") : m === "light" ? t("Light") : t("Full")}
                 </button>
               ))}
             </div>
@@ -1375,11 +1403,12 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Hide prerelease warning banner for test builds</span>
+              <span className="flat-row-title">{t("Hide prerelease warning banner for test builds")}</span>
               <span className="flat-row-sub">
-                Replaces the prerelease caution/recall banner on <span className="mono">-test.N</span>{" "}
-                builds with a subtle <span className="mono">Tester Preview Build</span> pill (always
-                enabled automatically for verified testers; recalled stable builds still warn).
+                {tn("Replaces the prerelease caution/recall banner on {test} builds with a subtle {pill} pill (always enabled automatically for verified testers; recalled stable builds still warn).", {
+                  test: <span className="mono">-test.N</span>,
+                  pill: <span className="mono">{t("Tester Preview Build")}</span>,
+                })}
               </span>
             </div>
             <label className="switch">
@@ -1394,8 +1423,8 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Log Verbosity</span>
-              <span className="flat-row-sub">Use Debug or Trace when capturing detailed bug reports.</span>
+              <span className="flat-row-title">{t("Log Verbosity")}</span>
+              <span className="flat-row-sub">{t("Use Debug or Trace when capturing detailed bug reports.")}</span>
             </div>
             <div className="seg">
               {(["info", "debug", "trace"] as const).map((lvl) => (
@@ -1413,8 +1442,8 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">GPU Adapter</span>
-              <span className="flat-row-sub">Pin a specific Direct3D 12 adapter on multi-GPU systems.</span>
+              <span className="flat-row-title">{t("GPU Adapter")}</span>
+              <span className="flat-row-sub">{t("Pin a specific Direct3D 12 adapter on multi-GPU systems.")}</span>
             </div>
             <select
               className="select"
@@ -1422,7 +1451,7 @@ export function SettingsView({
               value={settings.gpu_adapter ?? ""}
               onChange={(e) => patch({ gpu_adapter: e.target.value || null })}
             >
-              <option value="">Auto (primary discrete GPU)</option>
+              <option value="">{t("Auto (primary discrete GPU)")}</option>
               {hardware.all_gpus.map((g, i) => (
                 <option key={`${g.name}-${i}`} value={g.name}>
                   {g.name} ({g.vram_gb_label})
@@ -1433,9 +1462,9 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Auto-Warm Shaders on New Builds (Recommended)</span>
+              <span className="flat-row-title">{t("Auto-Warm Shaders on New Builds (Recommended)")}</span>
               <span className="flat-row-sub">
-                On by default. Runs a one-time shader &amp; used-pipeline warmup whenever you install or update MiniXS so models, terrain, and cutscenes load cleanly (repeat launches on the same build start in ~25s).
+                {t("On by default. Runs a one-time shader & used-pipeline warmup whenever you install or update MiniXS so models, terrain, and cutscenes load cleanly (repeat launches on the same build start in ~25s).")}
               </span>
             </div>
             <label className="switch">
@@ -1450,9 +1479,11 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Preload Shaders Before Launch</span>
+              <span className="flat-row-title">{t("Preload Shaders Before Launch")}</span>
               <span className="flat-row-sub">
-                Passes <span className="mono">--preload</span> directly to the runtime on every launch (not needed when Auto-Warm Shaders on New Builds above is enabled).
+                {tn("Passes {flag} directly to the runtime on every launch (not needed when Auto-Warm Shaders on New Builds above is enabled).", {
+                  flag: <span className="mono">--preload</span>,
+                })}
               </span>
             </div>
             <label className="switch">
@@ -1467,9 +1498,9 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Auto-Install Launcher Updates on Startup</span>
+              <span className="flat-row-title">{t("Auto-Install Launcher Updates on Startup")}</span>
               <span className="flat-row-sub">
-                Launcher always checks for updates automatically at startup and in the background; enable this to download and restart automatically without clicking Update.
+                {t("Launcher always checks for updates automatically at startup and in the background; enable this to download and restart automatically without clicking Update.")}
               </span>
             </div>
             <label className="switch">
@@ -1484,9 +1515,9 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Auto-Send Sanitized Reports After Runs (Opt-In)</span>
+              <span className="flat-row-title">{t("Auto-Send Sanitized Reports After Runs (Opt-In)")}</span>
               <span className="flat-row-sub">
-                Off by default. Requires a custom Report Endpoint URL below — automatically POSTs the sanitized JSON report (hardware, build SHA, settings, FPS/VRAM/timings, crash line, and 200 KiB log tail) right after a run exits.
+                {t("Off by default. Requires a custom Report Endpoint URL below — automatically POSTs the sanitized JSON report (hardware, build SHA, settings, FPS/VRAM/timings, crash line, and 200 KiB log tail) right after a run exits.")}
               </span>
             </div>
             <label className="switch">
@@ -1504,9 +1535,9 @@ export function SettingsView({
 
           <div className="flat-row" style={{ alignItems: "flex-start" }}>
             <div className="flat-row-main">
-              <span className="flat-row-title">Report Endpoint URL (Optional Override)</span>
+              <span className="flat-row-title">{t("Report Endpoint URL (Optional Override)")}</span>
               <span className="flat-row-sub">
-                HTTPS intake URL for one-click Send Report and opt-in auto-send (no secrets or GitHub tokens are ever stored in the launcher).
+                {t("HTTPS intake URL for one-click Send Report and opt-in auto-send (no secrets or GitHub tokens are ever stored in the launcher).")}
               </span>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexShrink: 0 }}>
@@ -1528,7 +1559,7 @@ export function SettingsView({
                   )
                 }
               >
-                Save
+                {t("Save")}
               </button>
               {reportEndpointUrl && (
                 <button
@@ -1539,7 +1570,7 @@ export function SettingsView({
                     onUpdateReportPreferences(autoSendReports, null);
                   }}
                 >
-                  Clear
+                  {t("Clear")}
                 </button>
               )}
             </div>
@@ -1547,9 +1578,11 @@ export function SettingsView({
 
           <div className="flat-row" style={{ alignItems: "flex-start" }}>
             <div className="flat-row-main">
-              <span className="flat-row-title">Fallback Release Feed URL (Optional)</span>
+              <span className="flat-row-title">{t("Fallback Release Feed URL (Optional)")}</span>
               <span className="flat-row-sub">
-                Forgejo/Codeberg REST Releases API or static <span className="mono">releases.json</span> mirror used automatically if GitHub returns 404/451.
+                {tn("Forgejo/Codeberg REST Releases API or static {file} mirror used automatically if GitHub returns 404/451.", {
+                  file: <span className="mono">releases.json</span>,
+                })}
               </span>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexShrink: 0 }}>
@@ -1566,7 +1599,7 @@ export function SettingsView({
                 className="btn"
                 onClick={() => onUpdateReleaseFeedUrl(feedDraft.trim() || null)}
               >
-                Save
+                {t("Save")}
               </button>
               {releaseFeedUrl && (
                 <button
@@ -1577,7 +1610,7 @@ export function SettingsView({
                     onUpdateReleaseFeedUrl(null);
                   }}
                 >
-                  Clear
+                  {t("Clear")}
                 </button>
               )}
             </div>
@@ -1588,18 +1621,17 @@ export function SettingsView({
       {/* Privacy: Separate Active-User Presence & Anonymous Telemetry Toggles */}
       <section className="section-block">
         <div className="section-heading">
-          <span>Active-User Presence &amp; Anonymous Telemetry (Opt-In)</span>
+          <span>{t("Active-User Presence & Anonymous Telemetry (Opt-In)")}</span>
           <span className="mono" style={{ fontWeight: 400 }}>
-            Zero IP · Zero PII · Selected options remembered across updates
+            {t("Zero IP · Zero PII · Selected options remembered across updates")}
           </span>
         </div>
         <div className="flat-list">
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Active User Presence (Online Count Only)</span>
+              <span className="flat-row-title">{t("Active User Presence (Online Count Only)")}</span>
               <span className="flat-row-sub">
-                Counts this install as active without sending hardware specs, MiniXS version, or
-                settings (sends only random install_id, event, and launcher_version).
+                {t("Counts this install as active without sending hardware specs, MiniXS version, or settings (sends only random install_id, event, and launcher_version).")}
               </span>
             </div>
             <label className="switch">
@@ -1621,13 +1653,10 @@ export function SettingsView({
           <div className="flat-row">
             <div className="flat-row-main">
               <span className="flat-row-title">
-                Anonymous Build, Hardware &amp; Session Performance Telemetry
+                {t("Anonymous Build, Hardware & Session Performance Telemetry")}
               </span>
               <span className="flat-row-sub">
-                Shares zero-PII GPU, VRAM, CPU, RAM, OS, driver, MiniXS build, preset, and
-                post-session summary metrics (duration, avg/min/max FPS, frametime, peak VRAM/RAM,
-                exit/DRED/crash counts, and on crashes only a sanitized crash bucket + module/code
-                signature). Never includes IPs, logs, usernames, paths, or screenshots.
+                {t("Shares zero-PII GPU, VRAM, CPU, RAM, OS, driver, MiniXS build, preset, and post-session summary metrics (duration, avg/min/max FPS, frametime, peak VRAM/RAM, exit/DRED/crash counts, and on crashes only a sanitized crash bucket + module/code signature). Never includes IPs, logs, usernames, paths, or screenshots.")}
               </span>
             </div>
             <label className="switch">
@@ -1648,18 +1677,17 @@ export function SettingsView({
 
           <div className="flat-row">
             <div className="flat-row-main">
-              <span className="flat-row-title">Performance Log Sharing (5m+ Runs &amp; Crashes)</span>
+              <span className="flat-row-title">{t("Performance Log Sharing (5m+ Runs & Crashes)")}</span>
               <span className="flat-row-sub">
-                Optionally share a redacted diagnostic log slice (max 190 KB, no usernames or file
-                paths) after runs of 5+ minutes or crashes to help improve MiniXS FPS and stability.
+                {t("Optionally share a redacted diagnostic log slice (max 190 KB, no usernames or file paths) after runs of 5+ minutes or crashes to help improve MiniXS FPS and stability.")}
               </span>
             </div>
             <div className="seg">
               {(
                 [
-                  ["ask", "Ask"],
-                  ["always", "Always (5m+)"],
-                  ["never", "Don't Ask"],
+                  ["ask", t("Ask")],
+                  ["always", t("Always (5m+)")],
+                  ["never", t("Don't Ask")],
                 ] as const
               ).map(([mode, label]) => (
                 <button
@@ -1682,8 +1710,8 @@ export function SettingsView({
 
           <div className="flat-row" style={{ alignItems: "flex-start" }}>
             <div className="flat-row-main">
-              <span className="flat-row-title">Anonymous Install ID</span>
-              <span className="flat-row-sub mono">{telemetryInstallId || "Not generated"}</span>
+              <span className="flat-row-title">{t("Anonymous Install ID")}</span>
+              <span className="flat-row-sub mono">{telemetryInstallId || t("Not generated")}</span>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexShrink: 0 }}>
               <button
@@ -1691,10 +1719,10 @@ export function SettingsView({
                 className="btn"
                 onClick={() => setTelemetryPreviewOpen((v) => !v)}
               >
-                {telemetryPreviewOpen ? "Hide JSON Preview" : "Preview Payload"}
+                {telemetryPreviewOpen ? t("Hide JSON Preview") : t("Preview Payload")}
               </button>
               <button type="button" className="btn" onClick={onResetTelemetryId}>
-                Reset Anonymous ID
+                {t("Reset Anonymous ID")}
               </button>
             </div>
           </div>
@@ -1703,10 +1731,10 @@ export function SettingsView({
             <div style={{ padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 6 }}>
                 {telemetryOptIn
-                  ? "Exact JSON sent when Anonymous Build & Hardware Telemetry is enabled:"
+                  ? t("Exact JSON sent when Anonymous Build & Hardware Telemetry is enabled:")
                   : presenceOptIn
-                  ? "Exact JSON sent when Active User Presence (only) is enabled:"
-                  : "Both toggles are currently off — nothing is sent. Below is the exact JSON if enabled:"}
+                  ? t("Exact JSON sent when Active User Presence (only) is enabled:")
+                  : t("Both toggles are currently off — nothing is sent. Below is the exact JSON if enabled:")}
               </div>
               <pre
                 className="mono"
@@ -1731,11 +1759,11 @@ export function SettingsView({
 
           <div className="flat-row" style={{ alignItems: "flex-start" }}>
             <div className="flat-row-main">
-              <span className="flat-row-title">Telemetry Endpoint URL (Optional Override)</span>
+              <span className="flat-row-title">{t("Telemetry Endpoint URL (Optional Override)")}</span>
               <span className="flat-row-sub">
-                Telemetry &amp; QA API base URL (default:{" "}
-                <span className="mono">https://api.minixs.dev</span>). Leave empty to use the
-                built-in default.
+                {tn("Telemetry & QA API base URL (default: {url}). Leave empty to use the built-in default.", {
+                  url: <span className="mono">https://api.minixs.dev</span>,
+                })}
               </span>
             </div>
             <div style={{ display: "flex", gap: 6, alignItems: "center", flexShrink: 0 }}>
@@ -1758,7 +1786,7 @@ export function SettingsView({
                   )
                 }
               >
-                Save
+                {t("Save")}
               </button>
               {telemetryEndpointUrl && (
                 <button
@@ -1769,7 +1797,7 @@ export function SettingsView({
                     onUpdateTelemetryPreferences(presenceOptIn, telemetryOptIn, null);
                   }}
                 >
-                  Clear
+                  {t("Clear")}
                 </button>
               )}
             </div>
@@ -1799,10 +1827,10 @@ export function SettingsView({
         >
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             {advancedOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-            <span>Advanced Environment Overrides (VICTORY_* / LARP_* / MINIVI_*)</span>
+            <span>{t("Advanced Environment Overrides (VICTORY_* / LARP_* / MINIVI_*)")}</span>
           </span>
           <span className="mono" style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 400 }}>
-            {settings.extra_vars.filter((v) => v.enabled).length} active
+            {t("{count} active", { count: settings.extra_vars.filter((v) => v.enabled).length })}
           </span>
         </button>
 
@@ -1813,12 +1841,14 @@ export function SettingsView({
                 <div className="flat-row">
                   <div className="flat-row-main">
                     <span className="flat-row-title">
-                      Texture Stream Budget Override (<span className="mono">--stream-budget</span>)
+                      {tn("Texture Stream Budget Override ({flag})", {
+                        flag: <span className="mono">--stream-budget</span>,
+                      })}
                     </span>
                     <span className="flat-row-sub">
                       {settings.stream_budget_mb
-                        ? `Manual override (--stream-budget ${settings.stream_budget_mb}). Click Auto (Recommended) to let MiniXS v2.1+ DXGI Smart Memory manage VRAM dynamically.`
-                        : "Auto (Recommended) — omits --stream-budget so MiniXS v2.1+ built-in DXGI Auto Stream Budget manages VRAM dynamically without blurry textures."}
+                        ? t("Manual override (--stream-budget {mb}). Click Auto (Recommended) to let MiniXS v2.1+ DXGI Smart Memory manage VRAM dynamically.", { mb: settings.stream_budget_mb })
+                        : t("Auto (Recommended) — omits --stream-budget so MiniXS v2.1+ built-in DXGI Auto Stream Budget manages VRAM dynamically without blurry textures.")}
                     </span>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
@@ -1827,9 +1857,9 @@ export function SettingsView({
                       className={!settings.stream_budget_mb ? "btn btn-primary" : "btn"}
                       style={{ height: 30, padding: "0 11px", fontSize: 12 }}
                       onClick={() => patch({ stream_budget_mb: null })}
-                      title="Clear manual override and let MiniXS v2.1+ DXGI Smart Memory manage VRAM automatically"
+                      title={t("Clear manual override and let MiniXS v2.1+ DXGI Smart Memory manage VRAM automatically")}
                     >
-                      Auto (Recommended)
+                      {t("Auto (Recommended)")}
                     </button>
                     <div style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
                       <input
@@ -1839,8 +1869,8 @@ export function SettingsView({
                         min={512}
                         max={16384}
                         step={100}
-                        placeholder="Auto"
-                        aria-label="Manual texture stream budget in MB"
+                        placeholder={t("Auto")}
+                        aria-label={t("Manual texture stream budget in MB")}
                         value={settings.stream_budget_mb ?? ""}
                         onChange={(e) => {
                           const raw = e.target.value.trim();
@@ -1865,15 +1895,16 @@ export function SettingsView({
               <div className="flat-row">
                 <div className="flat-row-main">
                   <span className="flat-row-title">
-                    Shader Compile Threads (<span className="mono">LARP_PRELOAD_THREADS</span>)
+                    {tn("Shader Compile Threads ({var})", {
+                      var: <span className="mono">LARP_PRELOAD_THREADS</span>,
+                    })}
                   </span>
                   <span className="flat-row-sub">
-                    Omitted on Auto (recommended). Helpful on 16-core/32-thread CPUs (e.g. 7950X)
-                    with 32&ndash;64 GB RAM for faster shader warmup.
+                    {t("Omitted on Auto (recommended). Helpful on 16-core/32-thread CPUs (e.g. 7950X) with 32–64 GB RAM for faster shader warmup.")}
                   </span>
                 </div>
                 <select
-                  aria-label="Shader compile threads"
+                  aria-label={t("Shader compile threads")}
                   className="select"
                   value={
                     settings.preload_threads === "low" ||
@@ -1885,25 +1916,25 @@ export function SettingsView({
                   }
                   onChange={(e) => patch({ preload_threads: e.target.value })}
                 >
-                  <option value="auto">Auto (Recommended)</option>
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="max">Max (32+ GB RAM)</option>
+                  <option value="auto">{t("Auto (Recommended)")}</option>
+                  <option value="low">{t("Low")}</option>
+                  <option value="medium">{t("Medium")}</option>
+                  <option value="high">{t("High")}</option>
+                  <option value="max">{t("Max (32+ GB RAM)")}</option>
                 </select>
               </div>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <span style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
-                Switch prefix
+                {t("Switch prefix")}
               </span>
               <select
                 className="select mono"
                 value={settings.env_prefix}
                 onChange={(e) => patch({ env_prefix: e.target.value })}
               >
-                <option value="auto">Auto-detect</option>
+                <option value="auto">{t("Auto-detect")}</option>
                 <option value="VICTORY_">VICTORY_*</option>
                 <option value="MINIVI_">MINIVI_*</option>
               </select>
@@ -1915,10 +1946,10 @@ export function SettingsView({
                   key={q.key}
                   type="button"
                   className="btn"
-                  title={q.title ?? `Adds ${q.key}=${q.value}`}
+                  title={q.title ? t(q.title) : t("Adds {key}={value}", { key: q.key, value: q.value })}
                   onClick={() => addOverride(q.key, q.value)}
                 >
-                  + {q.label}
+                  + {t(q.label)}
                 </button>
               ))}
             </div>
@@ -1926,7 +1957,7 @@ export function SettingsView({
             <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
               <label style={{ display: "flex", flexDirection: "column", gap: 3, flex: 2 }}>
                 <span style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 500 }}>
-                  Key (pasting KEY=VALUE auto-splits)
+                  {t("Key (pasting KEY=VALUE auto-splits)")}
                 </span>
                 <input
                   type="text"
@@ -1944,7 +1975,7 @@ export function SettingsView({
               </label>
               <label style={{ display: "flex", flexDirection: "column", gap: 3, flex: 1 }}>
                 <span style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 500 }}>
-                  Value
+                  {t("Value")}
                 </span>
                 <input
                   type="text"
@@ -1957,7 +1988,7 @@ export function SettingsView({
                       addOverride(newKey, newVal);
                     }
                   }}
-                  placeholder="0 or 1"
+                  placeholder={t("0 or 1")}
                 />
               </label>
               <button
@@ -1965,7 +1996,7 @@ export function SettingsView({
                 className="btn btn-primary"
                 onClick={() => addOverride(newKey, newVal)}
               >
-                Add
+                {t("Add")}
               </button>
             </div>
 
@@ -1991,9 +2022,9 @@ export function SettingsView({
                       {isV2Build && isV1OnlyOverrideKey(ov.key) && (
                         <span
                           className="lab-badge warn"
-                          title="This flag is ignored by MiniXS v2.0 (larp)"
+                          title={t("This flag is ignored by MiniXS v2.0 (larp)")}
                         >
-                          v1 only
+                          {t("v1 only")}
                         </span>
                       )}
                     </label>
@@ -2030,19 +2061,20 @@ export function SettingsView({
                 {cliPreview}
               </code>
               <button type="button" className="btn" onClick={() => onCopyCommand(cliPreview)}>
-                Copy CLI
+                {t("Copy CLI")}
               </button>
             </div>
 
             <div className="flat-list">
               <div className="flat-row">
                 <div className="flat-row-main">
-                  <span className="flat-row-title">Full Offline Preload (Slow, 1–2h)</span>
+                  <span className="flat-row-title">{t("Full Offline Preload (Slow, 1–2h)")}</span>
                   <span className="flat-row-sub">
-                    Runs exhaustive <span className="mono">MiniXS.exe preload</span> across all
-                    88,000+ pipelines. Only needed for full offline caching — normal Play warmup
-                    uses fast <span className="mono">shaders</span> +{" "}
-                    <span className="mono">warm --used</span> (~4 min).
+                    {tn("Runs exhaustive {preload} across all 88,000+ pipelines. Only needed for full offline caching — normal Play warmup uses fast {shaders} + {warm} (~4 min).", {
+                      preload: <span className="mono">MiniXS.exe preload</span>,
+                      shaders: <span className="mono">shaders</span>,
+                      warm: <span className="mono">warm --used</span>,
+                    })}
                   </span>
                 </div>
                 <button
@@ -2051,7 +2083,7 @@ export function SettingsView({
                   disabled={fullPreloadDisabled}
                   onClick={onRunFullOfflinePreload}
                 >
-                  Full Offline Preload (Slow, 1–2h)
+                  {t("Full Offline Preload (Slow, 1–2h)")}
                 </button>
               </div>
             </div>
