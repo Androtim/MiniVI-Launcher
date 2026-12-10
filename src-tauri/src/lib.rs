@@ -1629,11 +1629,46 @@ async fn launch_play(app: AppHandle, state: State<'_, AppState>) -> Result<(), S
     // Crowdsourced pipeline hash sync: non-blocking, throttled to 6h, 5s timeout, never fails launch.
     crate::pipelines::sync_before_launch_non_blocking(&cfg).await;
 
-    let phase = if cfg.launch_settings.preload_before_launch {
-        ProcessPhase::Preloading
-    } else {
-        ProcessPhase::Running
-    };
+    // `play --preload` warms the pipelines and exits cleanly (`LARP_PRELOAD=1`): it never
+    // starts the game. Run it as the warmup step and queue the same `play` without the flag,
+    // or Play only ever shows "loading cached pipelines" and closes (#11).
+    if cfg.launch_settings.preload_before_launch {
+        let game_args = play_args_without_preload(&play_args);
+        let (lab_run_id, play_session) = {
+            let mut guard = state.runner.lock().await;
+            (guard.active_lab_run_id.take(), guard.active_play_session.take())
+        };
+        let followup = PendingPlayLaunch {
+            exe_path: build_exe.clone(),
+            args: game_args.clone(),
+            extra_env: extra_env.clone(),
+            task_label: play_label,
+            // Not the per-build `shaders` warmup: nothing to record for the build.
+            build_sha: None,
+            lab_run_id,
+            play_session: play_session.map(|mut sess| {
+                sess.launch_args = game_args;
+                sess
+            }),
+            presentmon_capture,
+            launch_game_after: true,
+            warm_used_after_preload: false,
+            warm_used_in_progress: false,
+        };
+        return spawn_managed_process_with_followup(
+            app,
+            state.runner.clone(),
+            build_exe,
+            play_args,
+            extra_env,
+            ProcessPhase::Preloading,
+            "Preloading shaders before launch".to_owned(),
+            true,
+            Some(followup),
+        )
+        .await
+        .map_err(|e| format!("{e:#}"));
+    }
 
     spawn_managed_process(
         app,
@@ -1641,12 +1676,18 @@ async fn launch_play(app: AppHandle, state: State<'_, AppState>) -> Result<(), S
         build_exe,
         play_args,
         extra_env,
-        phase,
+        ProcessPhase::Running,
         play_label,
         true,
     )
     .await
     .map_err(|e| format!("{e:#}"))
+}
+
+/// The `play` arguments that start the game: those of the preload pass without `--preload`,
+/// which makes the runtime warm its pipelines and exit.
+fn play_args_without_preload(play_args: &[String]) -> Vec<String> {
+    play_args.iter().filter(|a| a.as_str() != "--preload").cloned().collect()
 }
 
 #[tauri::command]
@@ -3916,4 +3957,24 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running MiniVI Launcher");
+}
+
+#[cfg(test)]
+mod play_args_tests {
+    use super::play_args_without_preload;
+
+    #[test]
+    fn game_launch_after_preload_drops_only_the_preload_flag() {
+        let preload: Vec<String> = ["play", "game.exe", "--series-s", "--fps", "60", "--preload", "--set", "LARP_HW_RT=0"]
+            .iter()
+            .map(|s| (*s).to_owned())
+            .collect();
+        let game = play_args_without_preload(&preload);
+        assert!(!game.iter().any(|a| a == "--preload"));
+        assert_eq!(game.len(), preload.len() - 1);
+        assert_eq!(game[..5], preload[..5]);
+        assert_eq!(game[5..], preload[6..]);
+        // Nothing to drop: unchanged.
+        assert_eq!(play_args_without_preload(&game), game);
+    }
 }

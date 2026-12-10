@@ -1767,7 +1767,7 @@ export function SettingsView({
             <div className="flat-row-main">
               <span className="flat-row-title">Preload Shaders Before Launch</span>
               <span className="flat-row-sub">
-                Passes <span className="mono">--preload</span> directly to the runtime on every launch (not needed when Auto-Warm Shaders on New Builds above is enabled).
+                Runs a <span className="mono">--preload</span> pass before every launch (the runtime warms its cached pipelines and exits), then starts the game. Not needed when Auto-Warm Shaders on New Builds above is enabled.
               </span>
             </div>
             <label className="switch">
