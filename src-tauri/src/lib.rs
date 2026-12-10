@@ -195,12 +195,22 @@ async fn ensure_linux_deps(app: &AppHandle, build_exe: &Path) -> Result<(), Stri
     result
 }
 
+/// Explorer's `/select` switch for `path`, as it has to stand on the command
+/// line: the quotes go around the path alone. Quoted as a whole, which is
+/// what `Command::arg` does to a path with a space in it, Explorer does not
+/// read the switch and opens Documents instead.
+#[cfg(any(windows, test))]
+fn explorer_select_arg(path: &Path) -> String {
+    format!("/select,\"{}\"", path.display())
+}
+
 fn open_in_file_manager(path: &Path, select: bool) {
     #[cfg(windows)]
     {
         if select {
+            use std::os::windows::process::CommandExt;
             let _ = std::process::Command::new("explorer.exe")
-                .arg(format!("/select,{}", path.display()))
+                .raw_arg(explorer_select_arg(path))
                 .spawn();
         } else {
             let _ = std::process::Command::new("explorer.exe").arg(path).spawn();
@@ -3916,4 +3926,19 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running MiniVI Launcher");
+}
+
+#[cfg(test)]
+mod explorer_select_tests {
+    use super::explorer_select_arg;
+    use std::path::Path;
+
+    #[test]
+    fn quotes_go_around_the_path_alone() {
+        let path = Path::new(r"C:\Users\Some User\AppData\Local\minivi-launcher\reports\r.zip");
+        assert_eq!(
+            explorer_select_arg(path),
+            r#"/select,"C:\Users\Some User\AppData\Local\minivi-launcher\reports\r.zip""#
+        );
+    }
 }
